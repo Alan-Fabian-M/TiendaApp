@@ -103,16 +103,19 @@ class _PantallaGuiaState extends State<PantallaGuia> {
           ),
         ),
         bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.all(Espacio.l),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              BotonPrincipal(
-                texto: ultimo ? 'Empezar' : 'Siguiente',
-                alTocar: () async =>
-                    ultimo ? Navigator.pop(context) : setState(() => _actual++),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.all(Espacio.l),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                BotonPrincipal(
+                  texto: ultimo ? 'Empezar' : 'Siguiente',
+                  alTocar: () async => ultimo
+                      ? Navigator.pop(context)
+                      : setState(() => _actual++),
+                ),
+              ],
+            ),
           ),
         ),
       ),
