@@ -185,3 +185,9 @@ class StockInsuficiente implements Exception {
   final String nombre;
   final int disponible;
 }
+
+/// El archivo elegido no es una copia que esta aplicación pueda usar.
+class CopiaInvalida implements Exception {
+  const CopiaInvalida(this.motivo);
+  final String motivo;
+}
