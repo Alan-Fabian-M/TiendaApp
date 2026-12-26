@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -13,7 +14,15 @@ import '../datos/apoyo.dart';
 
 void main() {
   late Tienda t;
-  setUp(() async => t = await tiendaDePrueba());
+  setUp(() async {
+    // En el celular la tienda no se puede enviar a otro isolate. Un puerto la
+    // vuelve igual de intransferible aquí.
+    final puerto = ReceivePort();
+    addTearDown(puerto.close);
+    t = await tiendaDePrueba(
+      reloj: () => puerto.hashCode == -1 ? DateTime(0) : DateTime(2027, 1, 10),
+    );
+  });
 
   Future<int> arroz() => t.crearProducto(
     nombre: 'Arroz',

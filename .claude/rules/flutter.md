@@ -7,3 +7,4 @@
 - Tras un `await`, comprobar `mounted` antes de usar `context`.
 - Antes de agregar una dependencia, ver si ya se resuelve con lo que hay.
 - La app no usa internet: la versión final no declara el permiso `INTERNET`.
+- El trabajo en otro isolate se lanza desde una función que solo recibe datos simples; un cierre dentro de un método arrastra la base abierta y falla solo en el celular.
