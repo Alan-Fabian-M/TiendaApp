@@ -3,7 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:mi_tienda/datos/modelos.dart';
 import 'package:mi_tienda/servicios/reconocedor.dart';
+
+import '../datos/apoyo.dart';
 
 Float32List v(double x, double y, double z) => Float32List.fromList([x, y, z]);
 
@@ -57,13 +60,13 @@ void main() {
     }
 
     final r = Reconocedor(
-      await File('assets/modelo/mobilenet_v3_small.tflite').readAsBytes(),
+      await File('assets/modelo/tinyclip_vit_m32.tflite').readAsBytes(),
     );
     final rojo = img.ColorRgb8(200, 30, 30), azul = img.ColorRgb8(30, 60, 190);
     final a = await r.preparar(await envase('a', rojo, 60));
     final b = await r.preparar(await envase('b', azul, 60));
     final otra = await r.preparar(await envase('c', rojo, 70));
-    expect(a.vector.length, 2112);
+    expect(a.vector.length, Reconocedor.largoVector);
     final largo = a.vector.fold<double>(0, (s, x) => s + x * x);
     expect(largo, closeTo(1, 0.001));
     final guardada = img.decodeJpg(a.jpg)!;
@@ -74,6 +77,40 @@ void main() {
         (2, b.vector),
       ]).candidatos.first,
       1,
+    );
+  });
+
+  test('ante la duda propone los más parecidos', () {
+    final b = Reconocedor.buscar(v(1, 0, 0), [
+      (1, v(0.5, 0, 0)),
+      (2, v(0.6, 0, 0)),
+    ]);
+    expect(b.candidatos, [2, 1]);
+    expect(b.segura, isFalse);
+  });
+
+  test('recalcula lo que guardó otra versión y sigue si falta una', () async {
+    final t = await tiendaDePrueba();
+    final dibujo = img.Image(width: 64, height: 64);
+    img.fill(dibujo, color: img.ColorRgb8(200, 30, 30));
+    final jpg = img.encodeJpg(dibujo);
+    final id = await t.crearProducto(
+      nombre: 'Mouse',
+      precio: 1500,
+      fotos: [
+        FotoNueva(jpg: jpg, vector: v(1, 0, 0)),
+        FotoNueva(jpg: jpg, vector: v(1, 0, 0)),
+      ],
+    );
+    final fotos = (await t.producto(id))!.fotos;
+    await t.archivoFoto(fotos.first).delete();
+    final r = Reconocedor(
+      await File('assets/modelo/tinyclip_vit_m32.tflite').readAsBytes(),
+    );
+    await Future.wait([r.ponerAlDia(t), r.ponerAlDia(t)]);
+    expect(
+      (await t.fotosPorRecalcular(Reconocedor.largoVector)).single.id,
+      fotos.first.id,
     );
   });
 }

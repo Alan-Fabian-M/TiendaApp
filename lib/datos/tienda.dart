@@ -11,6 +11,9 @@ import 'modelos.dart';
 /// Días de anticipación con que se avisa un vencimiento.
 const diasDeAviso = 7;
 
+/// Fotos por producto, entre las que toma la persona y las que se aprenden.
+const maximoDeFotos = 10;
+
 /// Todo lo que la tienda guarda. Avisa a la interfaz cuando algo cambia.
 class Tienda extends ChangeNotifier {
   Tienda._(this._fabrica, this.carpeta, this._db, this.ahora);
@@ -286,6 +289,50 @@ class Tienda extends ChangeNotifier {
       if (await archivo.exists()) await archivo.delete();
     }
   }
+
+  /// Suma una foto que la persona confirmó al buscar, para reconocer mejor el
+  /// producto la próxima vez. Con [maximoDeFotos] ya no agrega más.
+  Future<void> aprenderFoto(int productoId, FotoNueva foto) async {
+    final cuantas = Sqflite.firstIntValue(
+      await _db.rawQuery('SELECT COUNT(*) FROM fotos WHERE producto_id = ?', [
+        productoId,
+      ]),
+    )!;
+    if (cuantas >= maximoDeFotos) return;
+    final archivos = await _escribirFotos([foto]);
+    try {
+      await _db.transaction(
+        (t) => _insertarFotos(t, productoId, [foto], archivos),
+      );
+    } catch (_) {
+      await _borrarArchivos(archivos);
+      rethrow;
+    }
+    notifyListeners();
+  }
+
+  /// Fotos cuyo vector no tiene [largo] números: las guardó otra versión del
+  /// reconocimiento y hay que calcularlas de nuevo.
+  Future<List<Foto>> fotosPorRecalcular(int largo) async => [
+    for (final f in await _db.query(
+      'fotos',
+      columns: ['id', 'producto_id', 'archivo'],
+      where: 'length(vector) != ?',
+      whereArgs: [largo * Float32List.bytesPerElement],
+    ))
+      Foto(
+        id: f['id'] as int,
+        productoId: f['producto_id'] as int,
+        archivo: f['archivo'] as String,
+      ),
+  ];
+
+  Future<void> cambiarVector(int fotoId, Float32List vector) => _db.update(
+    'fotos',
+    {'vector': Uint8List.fromList(Uint8List.sublistView(vector))},
+    where: 'id = ?',
+    whereArgs: [fotoId],
+  );
 
   /// Los vectores de todas las fotos de productos vigentes.
   Future<List<(int productoId, Float32List vector)>> vectores() async {

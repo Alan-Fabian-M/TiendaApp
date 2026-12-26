@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../datos/formato.dart';
 import '../../datos/modelos.dart';
+import '../../datos/tienda.dart';
 import '../../servicios/reconocedor.dart';
 import '../ambito.dart';
 import '../camara.dart';
@@ -38,6 +39,31 @@ class _PantallaBuscarState extends State<PantallaBuscar> {
   List<Producto> _hallados = const [];
   bool _segura = false;
 
+  /// El producto que la persona corrigió a mano. Al terminar se le suma la
+  /// foto: así la próxima vez se reconoce desde ese ángulo.
+  Producto? _corregido;
+  late Tienda _tienda;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tienda = Ambito.de(context).tienda;
+  }
+
+  @override
+  void dispose() {
+    _aprender();
+    super.dispose();
+  }
+
+  void _aprender() {
+    final (producto, foto) = (_corregido, _foto);
+    _corregido = null;
+    if (producto != null && foto != null) {
+      _tienda.aprenderFoto(producto.id, foto).ignore();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -46,9 +72,9 @@ class _PantallaBuscarState extends State<PantallaBuscar> {
 
   Future<void> _tomar() async {
     final Ambito(:tienda, :reconocedor) = Ambito.de(context);
-    final guardadas = await tienda.vectores();
+    final hayFotos = (await tienda.vectores()).isNotEmpty;
     if (!mounted) return;
-    if (guardadas.isEmpty) return setState(() => _paso = _Paso.sinFotos);
+    if (!hayFotos) return setState(() => _paso = _Paso.sinFotos);
     final ruta = await abrir<String>(
       context,
       PantallaCamara(
@@ -66,9 +92,13 @@ class _PantallaBuscarState extends State<PantallaBuscar> {
       if (_paso == _Paso.camara) Navigator.pop(context);
       return;
     }
+    _aprender();
+    _foto = null;
     setState(() => _paso = _Paso.buscando);
     try {
+      await reconocedor.ponerAlDia(tienda);
       final foto = await reconocedor.preparar(ruta);
+      final guardadas = await tienda.vectores();
       final busqueda = Reconocedor.buscar(foto.vector, guardadas);
       final hallados = [
         for (final id in busqueda.candidatos) ?await tienda.producto(id),
@@ -91,10 +121,16 @@ class _PantallaBuscarState extends State<PantallaBuscar> {
   Future<void> _porNombre() async {
     final p = await abrir<Producto>(context, const ElegirProducto());
     if (p == null || !mounted) return;
-    _mostrar(p);
+    _corregir(p);
     // Si se llegó desde la cámara, se cierra para ver el producto.
     final aqui = ModalRoute.of(context);
     Navigator.popUntil(context, (r) => r == aqui);
+  }
+
+  void _corregir(Producto p) {
+    // Sin foto (se llegó sin cámara) no hay nada que aprender.
+    if (_foto != null) _corregido = p;
+    _mostrar(p);
   }
 
   /// Muestra [p] en grande y deja los demás como alternativas.
@@ -112,7 +148,11 @@ class _PantallaBuscarState extends State<PantallaBuscar> {
     );
     if (id == null) return;
     final p = await tienda.producto(id);
-    if (p != null && mounted) _mostrar(p);
+    if (p != null && mounted) {
+      // El producto nuevo ya guardó esta foto.
+      _corregido = null;
+      _mostrar(p);
+    }
   }
 
   @override
@@ -151,14 +191,7 @@ class _PantallaBuscarState extends State<PantallaBuscar> {
         texto: 'Acércate un poco más, con buena luz, o búscalo por nombre.',
         accion: Column(
           spacing: Espacio.m,
-          children: [
-            ..._otrasOpciones(),
-            BotonSecundario(
-              texto: 'Agregar producto nuevo',
-              icono: Icons.add_rounded,
-              alTocar: _agregarNuevo,
-            ),
-          ],
+          children: [..._otrasOpciones(), _botonNuevo()],
         ),
       ),
       _Paso.resultado => ListView(
@@ -166,10 +199,19 @@ class _PantallaBuscarState extends State<PantallaBuscar> {
         children: [
           if (_segura) ..._encontrado(_hallados.first) else ..._dudoso(),
           const SizedBox(height: Espacio.xl),
-          Column(spacing: Espacio.m, children: _otrasOpciones()),
+          Column(
+            spacing: Espacio.m,
+            children: [..._otrasOpciones(), if (!_segura) _botonNuevo()],
+          ),
         ],
       ),
     },
+  );
+
+  Widget _botonNuevo() => BotonSecundario(
+    texto: 'Agregar producto nuevo',
+    icono: Icons.add_rounded,
+    alTocar: _agregarNuevo,
   );
 
   List<Widget> _otrasOpciones() => [
@@ -202,6 +244,11 @@ class _PantallaBuscarState extends State<PantallaBuscar> {
             ),
             Text(dinero(p.precio), style: Letra.cifra),
             EstadosProducto(p),
+            if (_corregido?.id == p.id)
+              const Text(
+                'Recordaré esta foto para reconocerlo mejor la próxima vez.',
+                style: Letra.apoyo,
+              ),
             BotonPrincipal(
               texto: widget.accion,
               alTocar: () async => widget.alElegir(context, p),
@@ -236,7 +283,7 @@ class _PantallaBuscarState extends State<PantallaBuscar> {
     for (final p in lista) {
       yield Padding(
         padding: const EdgeInsets.only(bottom: Espacio.s),
-        child: FilaProducto(p, alTocar: () => _mostrar(p)),
+        child: FilaProducto(p, alTocar: () => _corregir(p)),
       );
     }
   }
