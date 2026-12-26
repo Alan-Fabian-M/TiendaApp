@@ -73,11 +73,13 @@ class _PantallaCamaraState extends State<PantallaCamara>
         _control = control;
         _problema = null;
       });
-    } on CameraException catch (e) {
+    } catch (e) {
+      debugPrint('No se pudo abrir la cámara: $e');
       await control?.dispose();
       if (!mounted) return;
       setState(
-        () => _problema = e.code.startsWith('CameraAccess')
+        () => _problema =
+            e is CameraException && e.code.startsWith('CameraAccess')
             ? 'Para usar la cámara, abre los ajustes del celular, entra a '
                   'Aplicaciones, luego a Mi Tienda y permite la cámara.'
             : 'Cierra otras aplicaciones que usen la cámara e intenta de nuevo.',

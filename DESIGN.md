@@ -90,7 +90,7 @@ Buscador, lista de `FilaProducto` y botón «Agregar producto».
 - Sin resultados: «No encontramos "…"».
 
 ### Formulario de producto
-Fotos (hasta 5; «Con 2 o 3 fotos de distintos lados se reconoce mejor»), Nombre*, Precio de venta*, Cantidad que tienes, «Avísame cuando queden» (5 si no se cambia), Fecha de compra (opcional), Fecha de vencimiento (opcional). Al editar, la cantidad y las fechas no aparecen: se cambian desde el detalle, por lote.
+Fotos (hasta 5; «Toma 3 o más, de distintos lados, y lo reconocerá mucho mejor»), Nombre*, Precio de venta*, Cantidad que tienes, «Avísame cuando queden» (5 si no se cambia), Fecha de compra (opcional), Fecha de vencimiento (opcional). Al editar, la cantidad y las fechas no aparecen: se cambian desde el detalle, por lote.
 - Errores bajo cada campo: «Escribe el nombre», «Escribe un precio mayor que 0».
 
 ### Detalle de producto
