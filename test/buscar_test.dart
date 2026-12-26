@@ -7,7 +7,12 @@ import 'apoyo_ui.dart';
 
 void main() {
   testWidgets('sin fotos guardadas explica cómo agregarlas', (tester) async {
-    await abrirApp(tester, letra: 2);
+    await abrirApp(
+      tester,
+      letra: 2,
+      preparar: (t) => t.crearProducto(nombre: 'Sal', precio: 100),
+    );
+    await tester.ensureVisible(find.text('Buscar con foto'));
     await tester.tap(find.text('Buscar con foto'));
     await reposar(tester);
     expect(find.text('Primero agrega fotos a tus productos'), findsOneWidget);

@@ -14,6 +14,7 @@ void main() {
       ]) {
         await tester.tap(find.text(pestana).last);
         await reposar(tester);
+        if (pestana == 'Ventas') await bajarHasta(tester, find.text(texto));
         expect(find.text(texto), findsOneWidget);
       }
     });

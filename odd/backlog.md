@@ -9,7 +9,7 @@ Proceso: `.claude/rules/odd.md`. El orden es el de la lista.
 | [T02](tasks/T02-datos.md) | Base de datos y reglas de stock y dinero | T00 | cerrada |
 | [T03](tasks/T03-productos.md) | Productos con fotos | T01, T02 | cerrada |
 | [T04](tasks/T04-buscar.md) | Buscar con foto | T03 | cerrada |
-| T05 | Ventas | T03, T04 | pendiente |
+| [T05](tasks/T05-ventas.md) | Ventas | T03, T04 | cerrada |
 | T06 | Compras | T03 | pendiente |
 | T07 | Avisos de stock y vencimiento | T05, T06 | pendiente |
 | T08 | Copia de seguridad | T02 | pendiente |

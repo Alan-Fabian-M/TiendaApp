@@ -1,34 +1,86 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ambito.dart';
 import '../buscar/buscar.dart';
 import '../componentes/componentes.dart';
-import '../productos/detalle.dart';
+import '../productos/formulario.dart';
 import '../tema.dart';
+import '../ventas/resumen.dart';
+import '../ventas/vender.dart';
 
 class PantallaInicio extends StatelessWidget {
   const PantallaInicio({super.key});
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Mi Tienda')),
-    body: ListView(
-      padding: const EdgeInsets.all(Espacio.l),
-      children: [
-        BotonGrande(
-          texto: 'Buscar con foto',
-          icono: Icons.photo_camera_rounded,
-          fondo: Colores.ambar,
-          frente: Colores.tinta,
-          alTocar: () => abrir<void>(
-            context,
-            PantallaBuscar(
-              accion: 'Ver producto',
-              alElegir: (context, p) =>
-                  abrir<void>(context, DetalleProducto(id: p.id)),
-            ),
-          ),
-        ),
-      ],
+  void _buscar(BuildContext context) => abrir<void>(
+    context,
+    PantallaBuscar(
+      accion: 'Vender este',
+      alElegir: (contexto, p) => Navigator.pushReplacement(
+        contexto,
+        MaterialPageRoute<void>(builder: (_) => PantallaVender(inicial: p)),
+      ).ignore(),
     ),
   );
+
+  @override
+  Widget build(BuildContext context) {
+    final tienda = Ambito.de(context).tienda;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Mi Tienda')),
+      body: Datos(
+        leer: () async => (await tienda.resumen(), await tienda.productos()),
+        mostrar: (context, datos) {
+          final (resumen, productos) = datos;
+          if (productos.isEmpty && resumen.ventas == 0) {
+            return EstadoVacio(
+              icono: Icons.storefront_rounded,
+              titulo: 'Empieza agregando tu primer producto',
+              texto:
+                  'Con el nombre y el precio alcanza. Después podrás '
+                  'venderlo y encontrarlo con una foto.',
+              accion: BotonPrincipal(
+                texto: 'Agregar producto',
+                icono: Icons.add_rounded,
+                alTocar: () => abrir<void>(context, const FormularioProducto()),
+              ),
+            );
+          }
+          return ListView(
+            padding: const EdgeInsets.all(Espacio.l),
+            children: [
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Espacio.m,
+                  children: [
+                    Expanded(
+                      child: BotonGrande(
+                        texto: 'Vender',
+                        icono: Icons.shopping_basket_rounded,
+                        fondo: Colores.petroleo,
+                        frente: Colores.superficie,
+                        alTocar: () =>
+                            abrir<void>(context, const PantallaVender()),
+                      ),
+                    ),
+                    Expanded(
+                      child: BotonGrande(
+                        texto: 'Buscar con foto',
+                        icono: Icons.photo_camera_rounded,
+                        fondo: Colores.ambar,
+                        frente: Colores.tinta,
+                        alTocar: () => _buscar(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Espacio.l),
+              TarjetaResumen(titulo: 'Hoy vendiste', resumen: resumen),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }

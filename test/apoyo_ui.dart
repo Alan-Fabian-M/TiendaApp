@@ -39,3 +39,13 @@ Future<void> reposar(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 200));
   }
 }
+
+/// Baja por la lista visible hasta encontrar [buscado].
+Future<void> bajarHasta(WidgetTester tester, Finder buscado) async {
+  for (var i = 0; i < 20 && buscado.evaluate().isEmpty; i++) {
+    await tester.drag(find.byType(ListView).last, const Offset(0, -200));
+    await reposar(tester);
+  }
+  await tester.ensureVisible(buscado);
+  await reposar(tester);
+}
