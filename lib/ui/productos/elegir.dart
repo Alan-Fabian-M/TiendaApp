@@ -4,10 +4,14 @@ import '../../datos/modelos.dart';
 import '../ambito.dart';
 import '../componentes/componentes.dart';
 import '../tema.dart';
+import 'formulario.dart';
 
 /// Busca un producto por nombre. Devuelve el [Producto] tocado.
 class ElegirProducto extends StatefulWidget {
-  const ElegirProducto({super.key});
+  const ElegirProducto({super.key, this.permitirNuevo = false});
+
+  /// Ofrece crear el producto si todavía no existe.
+  final bool permitirNuevo;
 
   @override
   State<ElegirProducto> createState() => _ElegirProductoState();
@@ -16,9 +20,26 @@ class ElegirProducto extends StatefulWidget {
 class _ElegirProductoState extends State<ElegirProducto> {
   String _buscar = '';
 
+  Future<void> _nuevo() async {
+    final tienda = Ambito.de(context).tienda;
+    final navegador = Navigator.of(context);
+    final id = await abrir<int>(context, const FormularioProducto());
+    final p = id == null ? null : await tienda.producto(id);
+    if (p != null && mounted) navegador.pop(p);
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Elige un producto')),
+    bottomNavigationBar: widget.permitirNuevo
+        ? PieDeAccion(
+            child: BotonSecundario(
+              texto: 'Es un producto nuevo',
+              icono: Icons.add_rounded,
+              alTocar: _nuevo,
+            ),
+          )
+        : null,
     body: Column(
       children: [
         Padding(
@@ -41,7 +62,9 @@ class _ElegirProductoState extends State<ElegirProducto> {
                         ? 'Todavía no tienes productos'
                         : 'No encontramos "$_buscar"',
                     texto: _buscar.isEmpty
-                        ? 'Agrégalos en la pestaña Productos.'
+                        ? widget.permitirNuevo
+                              ? 'Agrega el primero con el botón de abajo.'
+                              : 'Agrégalos en la pestaña Productos.'
                         : 'Prueba con otra palabra.',
                   )
                 : ListView.separated(

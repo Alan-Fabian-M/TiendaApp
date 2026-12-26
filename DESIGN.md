@@ -119,7 +119,7 @@ Vista previa con un recuadro cuadrado, «Pon el producto dentro del cuadro» y u
 Filtro Hoy, 7 días y 30 días; total, Efectivo y QR; lista por hora. El detalle permite «Anular venta»: «Los productos vuelven al stock». La anulada sigue visible, tachada, con su etiqueta, y no suma.
 
 ### Compras
-Secciones «Por llegar» y «Recibidas». «Nueva compra»: proveedor (opcional), productos, cantidad, costo por unidad (opcional), vencimiento (opcional) y «¿Ya llegó?».
+Secciones «Por llegar» y «Anteriores» (recibidas y canceladas). «Nueva compra»: proveedor (opcional), productos, cantidad, costo por unidad (opcional) y vencimiento (opcional). Un producto que no existe se crea ahí mismo. Al final, dos botones: «Ya llegó, sumar a lo que tengo» y «Todavía no llega».
 - «Llegó el pedido» deja ajustar cantidades y vencimientos y suma el stock. Una compra por llegar se puede cancelar.
 - Vacía: «Anota aquí lo que pides a tus proveedores».
 
