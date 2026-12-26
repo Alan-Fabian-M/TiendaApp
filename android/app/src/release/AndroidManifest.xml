@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- La versión final no usa internet, aunque lo pida un plugin. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+</manifest>

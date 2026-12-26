@@ -7,7 +7,7 @@ Proceso: `.claude/rules/odd.md`. El orden es el de la lista.
 | [T00](tasks/T00-base.md) | Base del proyecto y reglas | — | cerrada |
 | [T01](tasks/T01-diseno.md) | Diseño, tema, componentes y navegación | T00, T02 | cerrada |
 | [T02](tasks/T02-datos.md) | Base de datos y reglas de stock y dinero | T00 | cerrada |
-| T03 | Productos con fotos | T01, T02 | pendiente |
+| [T03](tasks/T03-productos.md) | Productos con fotos | T01, T02 | cerrada |
 | T04 | Buscar con foto | T03 | pendiente |
 | T05 | Ventas | T03, T04 | pendiente |
 | T06 | Compras | T03 | pendiente |

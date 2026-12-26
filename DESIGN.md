@@ -94,7 +94,10 @@ Fotos (hasta 5; «Con 2 o 3 fotos de distintos lados se reconoce mejor»), Nombr
 - Errores bajo cada campo: «Escribe el nombre», «Escribe un precio mayor que 0».
 
 ### Detalle de producto
-Fotos, nombre, precio, stock y estado. «Lo que tienes», por vencimiento. Acciones: «Vender», «Editar», «Corregir cantidad» y «Quitar producto».
+Fotos, nombre, precio, stock y estado. «Lo que tienes», por vencimiento. Cada grupo se toca para corregir su cantidad o sus fechas, y «Agregar cantidad» suma otro. Acciones: «Editar» y «Quitar producto» en la barra; «Vender» abajo.
+
+### Cámara
+Vista previa con un recuadro cuadrado, «Pon el producto dentro del cuadro» y un botón redondo con texto «Tomar foto». Se guarda solo lo que está en el recuadro. La misma cámara sirve para agregar fotos y para buscar.
 
 ### Buscar con foto
 1. Se abre la cámara directamente.
