@@ -1,0 +1,7 @@
+#!/bin/sh
+# Rechaza commits que atribuyan autoría a una IA (.claude/rules/git.md).
+ia='claude|anthropic|chatgpt|openai|gpt-|copilot|gemini|cursor|codex|devin|\[bot\]'
+if grep -v '^#' "$1" | grep -Eiq "^[[:space:]]*co-authored-by:.*($ia)|generated (with|by).*($ia)|generado (con|por).*($ia)"; then
+  echo "Commit rechazado: ninguna IA puede figurar como coautora ni generadora (.claude/rules/git.md)." >&2
+  exit 1
+fi

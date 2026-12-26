@@ -1,0 +1,16 @@
+# Backlog
+
+Proceso: `.claude/rules/odd.md`. El orden es el de la lista.
+
+| Id | Feature | Depende de | Estado |
+|---|---|---|---|
+| [T00](tasks/T00-base.md) | Base del proyecto y reglas | — | cerrada |
+| T01 | Diseño, tema, componentes y navegación | T00 | pendiente |
+| T02 | Base de datos y reglas de stock y dinero | T00 | pendiente |
+| T03 | Productos con fotos | T01, T02 | pendiente |
+| T04 | Buscar con foto | T03 | pendiente |
+| T05 | Ventas | T03, T04 | pendiente |
+| T06 | Compras | T03 | pendiente |
+| T07 | Avisos de stock y vencimiento | T05, T06 | pendiente |
+| T08 | Copia de seguridad | T02 | pendiente |
+| T09 | Guía de primer uso y cierre | todas | pendiente |
