@@ -12,27 +12,35 @@ import '../datos/tienda.dart';
 String nombreDeCopia(DateTime dia) => 'mi-tienda-${diaATexto(dia)}.zip';
 
 /// Reúne la base de datos y las fotos en un solo archivo.
-Future<Uint8List> crearCopia(Tienda tienda) => tienda.conBaseCerrada(() {
-  final base = tienda.rutaBase, fotos = tienda.carpetaFotos.path;
-  return Isolate.run(() {
-    final zip = Archive()
-      ..addFile(ArchiveFile.bytes('tienda.db', File(base).readAsBytesSync()));
-    for (final f in Directory(fotos).listSync().whereType<File>()) {
-      zip.addFile(
-        ArchiveFile.bytes('fotos/${p.basename(f.path)}', f.readAsBytesSync()),
-      );
-    }
-    return ZipEncoder().encodeBytes(zip);
-  });
-});
+Future<Uint8List> crearCopia(Tienda tienda) => tienda.conBaseCerrada(
+  () => _empaquetarAparte(tienda.rutaBase, tienda.carpetaFotos.path),
+);
+
+// Estas funciones solo reciben datos simples: lo que se envía a otro isolate
+// arrastra todo lo que ve, y la tienda abierta no se puede enviar.
+Future<Uint8List> _empaquetarAparte(String base, String fotos) =>
+    Isolate.run(() => _empaquetar(base, fotos));
+
+Future<void> _extraerAparte(Uint8List bytes, String destino) =>
+    Isolate.run(() => _extraer(bytes, destino));
+
+Uint8List _empaquetar(String base, String fotos) {
+  final zip = Archive()
+    ..addFile(ArchiveFile.bytes('tienda.db', File(base).readAsBytesSync()));
+  for (final f in Directory(fotos).listSync().whereType<File>()) {
+    zip.addFile(
+      ArchiveFile.bytes('fotos/${p.basename(f.path)}', f.readAsBytesSync()),
+    );
+  }
+  return ZipEncoder().encodeBytes(zip);
+}
 
 /// Reemplaza todo por lo que hay en la copia. Si algo falla, no cambia nada.
 Future<void> restaurarCopia(Tienda tienda, Uint8List bytes) async {
   final nueva = Directory('${tienda.carpeta.path}.nueva');
   if (await nueva.exists()) await nueva.delete(recursive: true);
   try {
-    final ruta = nueva.path;
-    await Isolate.run(() => _extraer(bytes, ruta));
+    await _extraerAparte(bytes, nueva.path);
     await tienda.reemplazarPor(nueva);
   } finally {
     if (await nueva.exists()) await nueva.delete(recursive: true);
