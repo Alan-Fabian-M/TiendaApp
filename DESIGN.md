@@ -80,7 +80,7 @@ Cuatro pestañas abajo, siempre con texto: **Inicio · Productos · Compras · V
 1. Título «Mi Tienda» y menú con «Copia de seguridad» y «Ver la guía».
 2. Botones grandes: «Vender» y «Buscar con foto».
 3. «Hoy vendiste»: total, y debajo Efectivo y QR por separado.
-4. «Para revisar»: vencidos, por vencer y stock bajo. Cada fila abre el producto.
+4. «Para revisar»: vencidos, por vencer y stock bajo. Cada fila abre el producto. Se ven 5 y «Ver todo».
 - Sin productos: «Empieza agregando tu primer producto» y su botón.
 - Sin avisos: «Todo en orden».
 
@@ -136,7 +136,8 @@ Tres pasos con «Siguiente» y «Saltar»: agrega productos, vende, busca con un
 - Errores: qué pasó y qué hacer. «No se pudo guardar. Intenta de nuevo».
 
 ## 9. Avisos del celular
-- El permiso se pide al guardar el primer vencimiento o la primera venta con stock bajo, explicando para qué.
+- El permiso se ofrece en «Para revisar» de Inicio cuando hay algo que avisar: «¿Te aviso en el celular?», con «Sí, avísame» y «Ahora no». No interrumpe ni se repite tras responder.
+- Se junta todo en un aviso por día.
 - Vencimiento: 7 días antes y el mismo día, cerca de las 9:00. Stock bajo: al terminar la venta que lo provoca, una sola vez hasta reponer.
 - Sin permiso, los avisos siguen en Inicio.
 
