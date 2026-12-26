@@ -32,6 +32,7 @@ class Tienda extends ChangeNotifier {
     Directory carpeta, {
     DateTime Function() ahora = DateTime.now,
   }) async {
+    await _terminarReemplazo(carpeta);
     await Directory(p.join(carpeta.path, 'fotos')).create(recursive: true);
     final db = await abrirBase(fabrica, p.join(carpeta.path, 'tienda.db'));
     return Tienda._(fabrica, carpeta, db, ahora);
@@ -47,6 +48,69 @@ class Tienda extends ChangeNotifier {
     } finally {
       _db = await abrirBase(_fabrica, rutaBase);
       notifyListeners();
+    }
+  }
+
+  static Directory _anterior(Directory carpeta) =>
+      Directory('${carpeta.path}.anterior');
+
+  /// Si el celular se apagó durante un reemplazo, deja un solo juego de datos.
+  static Future<void> _terminarReemplazo(Directory carpeta) async {
+    final anterior = _anterior(carpeta);
+    if (!await anterior.exists()) return;
+    if (await File(p.join(carpeta.path, 'tienda.db')).exists()) {
+      await anterior.delete(recursive: true);
+    } else {
+      if (await carpeta.exists()) await carpeta.delete(recursive: true);
+      await anterior.rename(carpeta.path);
+    }
+  }
+
+  /// Cambia todos los datos por los de [nueva]. Lanza [CopiaInvalida] sin
+  /// tocar nada si no son datos de esta aplicación.
+  Future<void> reemplazarPor(Directory nueva) async {
+    await _comprobar(p.join(nueva.path, 'tienda.db'));
+    final anterior = _anterior(carpeta);
+    await conBaseCerrada(() async {
+      await carpeta.rename(anterior.path);
+      try {
+        await nueva.rename(carpeta.path);
+        final db = await abrirBase(_fabrica, rutaBase);
+        await db.close();
+      } catch (_) {
+        if (await carpeta.exists()) await carpeta.delete(recursive: true);
+        await anterior.rename(carpeta.path);
+        rethrow;
+      }
+      await anterior.delete(recursive: true);
+    });
+  }
+
+  Future<void> _comprobar(String ruta) async {
+    Database? db;
+    try {
+      db = await _fabrica.openDatabase(
+        ruta,
+        options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
+      );
+      final version = await db.getVersion();
+      if (version > versionBase) {
+        throw const CopiaInvalida('es de una versión más nueva');
+      }
+      final estado = await db.rawQuery('PRAGMA integrity_check');
+      final tablas = await db.rawQuery(
+        """SELECT name FROM sqlite_master WHERE type = 'table' AND name IN
+           ('productos', 'fotos', 'lotes', 'ventas', 'compras')""",
+      );
+      if (version < 1 ||
+          estado.first.values.first != 'ok' ||
+          tablas.length != 5) {
+        throw const CopiaInvalida('los datos están dañados');
+      }
+    } on DatabaseException {
+      throw const CopiaInvalida('los datos están dañados');
+    } finally {
+      await db?.close();
     }
   }
 

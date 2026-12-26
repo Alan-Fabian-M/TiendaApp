@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../ambito.dart';
 import '../buscar/buscar.dart';
 import '../componentes/componentes.dart';
+import '../copia.dart';
 import '../productos/formulario.dart';
 import '../tema.dart';
 import '../ventas/resumen.dart';
@@ -27,7 +28,21 @@ class PantallaInicio extends StatelessWidget {
   Widget build(BuildContext context) {
     final tienda = Ambito.de(context).tienda;
     return Scaffold(
-      appBar: AppBar(title: const Text('Mi Tienda')),
+      appBar: AppBar(
+        title: const Text('Mi Tienda'),
+        actions: [
+          PopupMenuButton<Widget>(
+            tooltip: 'Más opciones',
+            onSelected: (pantalla) => abrir<void>(context, pantalla),
+            itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: PantallaCopia(),
+                child: Text('Copia de seguridad', style: Letra.cuerpo),
+              ),
+            ],
+          ),
+        ],
+      ),
       body: Datos(
         leer: () async => (
           await tienda.resumen(),
