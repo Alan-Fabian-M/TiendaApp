@@ -618,7 +618,12 @@ Future<bool> confirmar(
 
 void avisar(BuildContext context, String texto) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(texto)));
+  ..showSnackBar(
+    SnackBar(
+      content: Text(texto),
+      duration: const Duration(milliseconds: 2500),
+    ),
+  );
 
 /// Evita perder lo escrito al salir por accidente.
 class CuidarCambios extends StatelessWidget {

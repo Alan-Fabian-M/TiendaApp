@@ -231,8 +231,8 @@ class _FormularioProductoState extends State<FormularioProducto> {
       children: [
         const Text('Fotos', style: Letra.subtitulo),
         const Text(
-          'Sirven para encontrarlo con la cámara. Con 2 o 3 fotos de distintos '
-          'lados se reconoce mejor.',
+          'Sirven para encontrarlo con la cámara. Toma 3 o más, de distintos '
+          'lados, y lo reconocerá mucho mejor.',
           style: Letra.apoyo,
         ),
         Wrap(
