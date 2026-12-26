@@ -111,8 +111,8 @@ Vista previa con un recuadro cuadrado, «Pon el producto dentro del cuadro» y u
 ### Vender
 1. **Productos:** buscador, botón de foto y lista. Tocar agrega 1. Lo agregado queda arriba con `SelectorCantidad`. Sin stock no se puede agregar y lo dice.
 2. Abajo, fijo: total y «Cobrar».
-3. **«¿Cómo te pagaron?»:** total en `cifra` y dos botones, «Efectivo» y «QR». Con QR: «Revisa en tu banco que llegó el pago».
-4. **«Venta guardada»:** total, forma de pago, «Nueva venta» y «Volver al inicio».
+3. **«¿Cómo te pagaron?»:** total en `cifra` y dos botones, «Efectivo» y «QR». Con QR pregunta antes de guardar: «Revisa que llegó el pago» → «Sí, ya llegó» o «Todavía no».
+4. **«Venta guardada»:** total, forma de pago, «Nueva venta» y «Listo». Si algo quedó con stock bajo, lo dice ahí mismo.
 - Vencido: se advierte al agregarlo; la persona decide.
 
 ### Ventas

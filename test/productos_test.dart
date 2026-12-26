@@ -56,7 +56,7 @@ void main() {
       expect(find.text('Vence en 2 días'), findsOneWidget);
       await tester.tap(find.text('Leche'));
       await reposar(tester);
-      await tester.scrollUntilVisible(find.text('9 unidades'), 200);
+      await bajarHasta(tester, find.text('9 unidades'));
       await reposar(tester);
       await tester.tap(find.text('9 unidades'));
       await reposar(tester);

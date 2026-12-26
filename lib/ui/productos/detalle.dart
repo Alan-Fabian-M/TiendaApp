@@ -5,6 +5,7 @@ import '../../datos/modelos.dart';
 import '../ambito.dart';
 import '../componentes/componentes.dart';
 import '../tema.dart';
+import '../ventas/vender.dart';
 import 'formulario.dart';
 
 class DetalleProducto extends StatelessWidget {
@@ -96,6 +97,16 @@ class DetalleProducto extends StatelessWidget {
               ),
             ],
           ),
+          bottomNavigationBar: producto.stock == 0
+              ? null
+              : PieDeAccion(
+                  child: BotonPrincipal(
+                    texto: 'Vender',
+                    icono: Icons.shopping_basket_rounded,
+                    alTocar: () =>
+                        abrir<void>(context, PantallaVender(inicial: producto)),
+                  ),
+                ),
         );
       },
     );
