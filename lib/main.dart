@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'datos/tienda.dart';
+import 'servicios/reconocedor.dart';
 import 'ui/ambito.dart';
 import 'ui/componentes/componentes.dart';
 import 'ui/navegacion.dart';
@@ -26,18 +27,24 @@ class Arranque extends StatefulWidget {
 }
 
 class _ArranqueState extends State<Arranque> {
-  late Future<Tienda> _abriendo = _abrir();
+  late Future<MiTienda> _abriendo = _abrir();
 
-  Future<Tienda> _abrir() async {
+  Future<MiTienda> _abrir() async {
     final base = await getApplicationSupportDirectory();
-    return Tienda.abrir(databaseFactory, Directory('${base.path}/tienda'));
+    return MiTienda(
+      tienda: await Tienda.abrir(
+        databaseFactory,
+        Directory('${base.path}/tienda'),
+      ),
+      reconocedor: await Reconocedor.cargar(),
+    );
   }
 
   @override
   Widget build(BuildContext context) => FutureBuilder(
     future: _abriendo,
     builder: (context, estado) => switch (estado) {
-      AsyncSnapshot(hasData: true, :final data!) => MiTienda(tienda: data),
+      AsyncSnapshot(hasData: true, :final data!) => data,
       AsyncSnapshot(hasError: true) => _app(
         Scaffold(
           body: EstadoError(
@@ -53,12 +60,16 @@ class _ArranqueState extends State<Arranque> {
 }
 
 class MiTienda extends StatelessWidget {
-  const MiTienda({super.key, required this.tienda});
+  const MiTienda({super.key, required this.tienda, required this.reconocedor});
   final Tienda tienda;
+  final Reconocedor reconocedor;
 
   @override
-  Widget build(BuildContext context) =>
-      Ambito(tienda: tienda, child: _app(const Navegacion()));
+  Widget build(BuildContext context) => Ambito(
+    tienda: tienda,
+    reconocedor: reconocedor,
+    child: _app(const Navegacion()),
+  );
 }
 
 Widget _app(Widget inicio) => MaterialApp(

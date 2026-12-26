@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mi_tienda/datos/tienda.dart';
 import 'package:mi_tienda/main.dart';
+import 'package:mi_tienda/servicios/reconocedor.dart';
 
 import 'datos/apoyo.dart';
 
@@ -21,7 +23,9 @@ Future<Tienda> abrirApp(
     await preparar?.call(t);
     return t;
   }))!;
-  await tester.pumpWidget(MiTienda(tienda: tienda));
+  await tester.pumpWidget(
+    MiTienda(tienda: tienda, reconocedor: Reconocedor(Uint8List(0))),
+  );
   await reposar(tester);
   return tienda;
 }
