@@ -106,22 +106,24 @@ class _FormularioCompraState extends State<FormularioCompra> {
                 style: Letra.cuerpo,
               )
             else
-              TextField(
-                controller: _proveedor,
-                style: Letra.cuerpo,
-                textCapitalization: TextCapitalization.words,
-                maxLength: 60,
-                onChanged: (_) {
-                  if (!_cambio) setState(() => _cambio = true);
-                },
-                decoration: const InputDecoration(
-                  labelText: '¿A quién le compras? (opcional)',
-                  counterText: '',
+              Campo(
+                '¿A quién le compras?',
+                opcional: true,
+                child: TextField(
+                  controller: _proveedor,
+                  style: Letra.subtitulo,
+                  textCapitalization: TextCapitalization.words,
+                  maxLength: 60,
+                  onChanged: (_) {
+                    if (!_cambio) setState(() => _cambio = true);
+                  },
+                  decoration: const InputDecoration(
+                    hintText: 'Ejemplo: Distribuidora Sur',
+                    counterText: '',
+                  ),
                 ),
               ),
-            const SizedBox(height: Espacio.xl),
-            const Text('Productos', style: Letra.subtitulo),
-            const SizedBox(height: Espacio.s),
+            const TituloSeccion('Productos'),
             for (final (i, l) in _lineas.indexed)
               Padding(
                 padding: const EdgeInsets.only(bottom: Espacio.s),
@@ -158,11 +160,15 @@ class _FormularioCompraState extends State<FormularioCompra> {
                           ),
                           IconButton(
                             tooltip: 'Quitar ${l.nombre}',
+                            constraints: const BoxConstraints.tightFor(
+                              width: Medida.toque,
+                              height: Medida.toque,
+                            ),
                             onPressed: () => setState(() {
                               _cambio = true;
                               _lineas.removeAt(i);
                             }),
-                            icon: const Icon(Icons.close_rounded),
+                            icon: const Icon(Icons.delete_outline_rounded),
                           ),
                         ],
                       ),
@@ -247,58 +253,56 @@ class _HojaLineaState extends State<_HojaLinea> {
   }
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsets.fromLTRB(
-      Espacio.l,
-      0,
-      Espacio.l,
-      Espacio.l +
-          MediaQuery.viewInsetsOf(context).bottom +
-          MediaQuery.viewPaddingOf(context).bottom,
-    ),
-    child: Form(
-      key: _llave,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Espacio.l,
-        children: [
-          Text(widget.linea.nombre, style: Letra.titulo),
-          TextFormField(
+  Widget build(BuildContext context) => Form(
+    key: _llave,
+    child: Hoja(
+      titulo: widget.linea.nombre,
+      children: [
+        Campo(
+          '¿Cuántos?',
+          child: TextFormField(
             controller: _cantidad,
             autofocus: widget.linea.cantidad == 0,
-            style: Letra.cuerpo,
+            style: Letra.subtitulo,
             keyboardType: TextInputType.number,
             inputFormatters: soloEnteros,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: '¿Cuántos?'),
             validator: (t) =>
                 (int.tryParse(t ?? '') ?? 0) > 0 ? null : 'Escribe cuántos',
           ),
-          TextFormField(
+        ),
+        Campo(
+          '¿Cuánto cuesta cada uno?',
+          opcional: true,
+          child: TextFormField(
             controller: _costo,
-            style: Letra.cuerpo,
+            style: Letra.subtitulo,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [soloDinero],
             decoration: const InputDecoration(
-              labelText: 'Costo de cada uno (opcional)',
-              prefixText: 'Bs ',
+              prefixIcon: prefijoDinero,
+              prefixIconConstraints: BoxConstraints(),
             ),
             validator: (t) => (t ?? '').isEmpty || leerDinero(t!) != null
                 ? null
                 : 'Escribe el costo así: 12,50',
           ),
-          CampoFecha(
-            etiqueta: 'Fecha de vencimiento',
-            valor: _vence,
-            alCambiar: (f) => setState(() => _vence = f),
-          ),
-          BotonPrincipal(
-            texto: 'Listo',
-            icono: Icons.check_rounded,
-            alTocar: () async => _listo(),
-          ),
-        ],
-      ),
+        ),
+        CampoFecha(
+          etiqueta: 'Fecha de vencimiento',
+          valor: _vence,
+          alCambiar: (f) => setState(() => _vence = f),
+        ),
+        BotonPrincipal(
+          texto: 'Listo',
+          icono: Icons.check_rounded,
+          alTocar: () async => _listo(),
+        ),
+        BotonSecundario(
+          texto: 'Cancelar',
+          alTocar: () => Navigator.pop(context),
+        ),
+      ],
     ),
   );
 }

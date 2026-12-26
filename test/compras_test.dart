@@ -16,6 +16,8 @@ void main() {
       Future<int> stock() async =>
           (await tester.runAsync(() => tienda.producto(1)))!.stock;
       Future<void> tocar(String texto) async {
+        // El campo enfocado termina de acomodarse antes de buscar el botón.
+        await reposar(tester);
         final f = find.text(texto);
         if (f.evaluate().isEmpty) await bajarHasta(tester, f);
         await tester.ensureVisible(f.last);

@@ -48,7 +48,7 @@ class ParaRevisar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Espacio.s,
       children: [
-        if (maximo != null) const Text('Para revisar', style: Letra.subtitulo),
+        if (maximo != null) const TituloSeccion('Para revisar'),
         if (filas.isEmpty)
           const Row(
             spacing: Espacio.s,
@@ -63,13 +63,13 @@ class ParaRevisar extends StatelessWidget {
             ],
           )
         else ...[
-          const _OfrecerAvisos(),
           ...visibles,
           if (visibles.length < filas.length)
             BotonSecundario(
               texto: 'Ver todo (${filas.length})',
               alTocar: () => abrir<void>(context, const _PantallaRevisar()),
             ),
+          const _OfrecerAvisos(),
         ],
       ],
     );
@@ -120,15 +120,12 @@ class _Fila extends StatelessWidget {
           children: [
             Expanded(
               child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: Espacio.m,
                 runSpacing: Espacio.xs,
                 children: [
-                  Text(
-                    detalle == null ? nombre : '$nombre · $detalle',
-                    style: Letra.cuerpo,
-                  ),
+                  Text(nombre, style: Letra.subtitulo),
+                  if (detalle != null) Text(detalle!, style: Letra.cuerpo),
                   estado,
                 ],
               ),
@@ -194,9 +191,9 @@ class _OfrecerAvisosState extends State<_OfrecerAvisos> {
                   icono: Icons.notifications_active_rounded,
                   alTocar: () => _responder(si: true),
                 ),
-                TextButton(
-                  onPressed: () => _responder(si: false),
-                  child: const Text('Ahora no'),
+                BotonSecundario(
+                  texto: 'Ahora no',
+                  alTocar: () => _responder(si: false),
                 ),
               ],
             ),

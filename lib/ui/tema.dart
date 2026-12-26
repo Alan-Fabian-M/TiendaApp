@@ -6,7 +6,7 @@ abstract final class Colores {
   static const petroleoSuave = Color(0xFFDCEBEE);
   static const ambar = Color(0xFFF2A541);
   static const tinta = Color(0xFF17252A);
-  static const tintaSuave = Color(0xFF51636A);
+  static const tintaSuave = Color(0xFF3F5057);
   static const fondo = Color(0xFFF3F6F6);
   static const superficie = Color(0xFFFFFFFF);
   static const borde = Color(0xFFD3DCDE);
@@ -30,52 +30,68 @@ abstract final class Espacio {
 }
 
 abstract final class Medida {
-  static const toque = 48.0;
-  static const boton = 56.0;
-  static const botonGrande = 112.0;
-  static const fotoLista = 56.0;
-  static const fotoDetalle = 96.0;
+  static const toque = 56.0;
+  static const boton = 64.0;
+  static const botonGrande = 96.0;
+  static const icono = 44.0;
+  static const fotoLista = 72.0;
+  static const fotoDetalle = 112.0;
   static const radioCampo = 12.0;
   static const radioTarjeta = 16.0;
   static const radioHoja = 24.0;
 }
 
 abstract final class Letra {
+  static const _familia = 'Roboto';
   static const _fijas = [FontFeature.tabularFigures()];
   static const cifra = TextStyle(
-    fontSize: 40,
+    fontFamily: _familia,
+    fontSize: 44,
     height: 1.15,
     fontWeight: FontWeight.w700,
     color: Colores.tinta,
     fontFeatures: _fijas,
   );
-  static const titulo = TextStyle(
+  static const precio = TextStyle(
+    fontFamily: _familia,
     fontSize: 24,
     height: 1.25,
     fontWeight: FontWeight.w700,
     color: Colores.tinta,
     fontFeatures: _fijas,
   );
+  static const titulo = TextStyle(
+    fontFamily: _familia,
+    fontSize: 26,
+    height: 1.25,
+    fontWeight: FontWeight.w700,
+    color: Colores.tinta,
+    fontFeatures: _fijas,
+  );
   static const subtitulo = TextStyle(
-    fontSize: 20,
+    fontFamily: _familia,
+    fontSize: 21,
     height: 1.3,
     fontWeight: FontWeight.w600,
     color: Colores.tinta,
     fontFeatures: _fijas,
   );
   static const cuerpo = TextStyle(
-    fontSize: 17,
+    fontFamily: _familia,
+    fontSize: 19,
     height: 1.4,
     color: Colores.tinta,
     fontFeatures: _fijas,
   );
   static const boton = TextStyle(
-    fontSize: 18,
+    fontFamily: _familia,
+    fontSize: 20,
     height: 1.25,
     fontWeight: FontWeight.w600,
   );
   static const apoyo = TextStyle(
-    fontSize: 15,
+    fontFamily: _familia,
+    fontSize: 17,
     height: 1.4,
     color: Colores.tintaSuave,
     fontFeatures: _fijas,
@@ -145,6 +161,7 @@ ThemeData temaMiTienda() {
         minimumSize: const Size(Medida.toque, Medida.boton),
         padding: relleno,
         textStyle: Letra.boton,
+        iconSize: 26,
         shape: forma,
       ),
     ),
@@ -153,6 +170,7 @@ ThemeData temaMiTienda() {
         minimumSize: const Size(Medida.toque, Medida.boton),
         padding: relleno,
         textStyle: Letra.boton,
+        iconSize: 26,
         backgroundColor: Colores.superficie,
         side: const BorderSide(color: Colores.petroleo),
         shape: forma,
@@ -169,7 +187,10 @@ ThemeData temaMiTienda() {
       fillColor: Colores.superficie,
       contentPadding: const EdgeInsets.all(Espacio.l),
       labelStyle: Letra.cuerpo.copyWith(color: Colores.tintaSuave),
-      hintStyle: Letra.cuerpo.copyWith(color: Colores.tintaSuave),
+      hintStyle: Letra.cuerpo.copyWith(
+        color: Colores.tintaSuave,
+        fontWeight: FontWeight.w400,
+      ),
       helperStyle: Letra.apoyo,
       errorStyle: Letra.apoyo.copyWith(color: Colores.peligro),
       helperMaxLines: 3,
@@ -182,8 +203,21 @@ ThemeData temaMiTienda() {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colores.superficie,
       indicatorColor: Colores.petroleoSuave,
-      labelTextStyle: WidgetStatePropertyAll(
-        Letra.apoyo.copyWith(color: Colores.tinta),
+      height: 84,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (e) => IconThemeData(
+          size: 28,
+          color: e.contains(WidgetState.selected)
+              ? Colores.petroleo
+              : Colores.tintaSuave,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (e) => Letra.apoyo.copyWith(
+          fontSize: 15,
+          color: Colores.tinta,
+          fontWeight: e.contains(WidgetState.selected) ? FontWeight.w700 : null,
+        ),
       ),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
@@ -195,9 +229,24 @@ ThemeData temaMiTienda() {
         ),
       ),
     ),
+    dialogTheme: const DialogThemeData(
+      backgroundColor: Colores.superficie,
+      titleTextStyle: Letra.titulo,
+      contentTextStyle: Letra.cuerpo,
+      insetPadding: EdgeInsets.all(Espacio.l),
+    ),
+    chipTheme: ChipThemeData(
+      padding: const EdgeInsets.all(Espacio.m),
+      backgroundColor: Colores.superficie,
+      selectedColor: Colores.petroleo,
+      checkmarkColor: Colores.superficie,
+      side: const BorderSide(color: Colores.petroleo),
+      shape: forma,
+    ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: Colores.tinta,
+      closeIconColor: Colores.superficie,
       contentTextStyle: Letra.cuerpo.copyWith(color: Colores.superficie),
       shape: forma,
     ),

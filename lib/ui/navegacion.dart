@@ -42,27 +42,31 @@ class _NavegacionState extends State<Navegacion> {
           PantallaVentas(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _actual,
-        onDestinationSelected: (i) => setState(() => _actual = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_rounded),
-            label: 'Inicio',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.inventory_2_rounded),
-            label: 'Productos',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.local_shipping_rounded),
-            label: 'Compras',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_rounded),
-            label: 'Ventas',
-          ),
-        ],
+      // Más grande, «Productos» no entra en su cuarto de pantalla.
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.15,
+        child: NavigationBar(
+          selectedIndex: _actual,
+          onDestinationSelected: (i) => setState(() => _actual = i),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_rounded),
+              label: 'Inicio',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.inventory_2_rounded),
+              label: 'Productos',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.local_shipping_rounded),
+              label: 'Compras',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.receipt_long_rounded),
+              label: 'Ventas',
+            ),
+          ],
+        ),
       ),
     ),
   );

@@ -21,6 +21,7 @@ void main() {
       );
       Future<void> tocar(Finder f) async {
         await tester.ensureVisible(f);
+        await reposar(tester);
         await tester.tap(f);
         await reposar(tester);
       }
@@ -37,11 +38,11 @@ void main() {
       await tocar(find.text('Sí, ya llegó'));
       expect(find.text('Venta guardada'), findsOneWidget);
       expect(find.text('Quedan 4 de Arroz. Compra más pronto'), findsOneWidget);
-      await tocar(find.text('Listo'));
+      await tocar(find.text('Volver al inicio'));
 
       final r = (await tester.runAsync(tienda.resumen))!;
       expect((r.qr, r.efectivo), (2500, 0));
-      expect(find.text('Hoy vendiste'), findsWidgets);
+      await bajarHasta(tester, find.text('Hoy vendiste'));
     });
 
     testWidgets('anula una venta y vuelve el stock, letra x$letra', (
@@ -63,12 +64,55 @@ void main() {
       await tester.ensureVisible(find.text('Anular venta'));
       await tester.tap(find.text('Anular venta'));
       await reposar(tester);
+      await tester.ensureVisible(find.text('Anular venta').last);
+      await tester.pump();
       await tester.tap(find.text('Anular venta').last);
       await reposar(tester);
       expect((await tester.runAsync(() => tienda.producto(1)))!.stock, 6);
       expect(find.text('Anulada'), findsOneWidget);
     });
   }
+
+  testWidgets('se corrige la cantidad al cobrar y se anula al instante', (
+    tester,
+  ) async {
+    final tienda = await abrirApp(tester, preparar: dosProductos);
+    Future<void> tocar(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.tap(f);
+      await reposar(tester);
+    }
+
+    await tocar(find.text('Vender'));
+    await tocar(find.text('Arroz'));
+    await tocar(find.text('Cobrar Bs 12,50'));
+    await tocar(find.byTooltip('Agregar uno Arroz').last);
+    expect(find.text('Bs 25,00'), findsWidgets);
+    await tocar(find.text('Efectivo'));
+    expect((await tester.runAsync(() => tienda.producto(1)))!.stock, 4);
+    await tocar(find.text('Me equivoqué, anular esta venta'));
+    await tocar(find.text('Anular venta'));
+    expect((await tester.runAsync(() => tienda.producto(1)))!.stock, 6);
+    expect(find.text('Mi Tienda'), findsOneWidget);
+  });
+
+  testWidgets('quitar lo último al cobrar vuelve a la lista', (tester) async {
+    await abrirApp(tester, preparar: dosProductos);
+    for (final f in [
+      find.text('Vender'),
+      find.text('Arroz'),
+      find.text('Cobrar Bs 12,50'),
+    ]) {
+      await tester.tap(f);
+      await reposar(tester);
+    }
+    final quitar = find.byTooltip('Quitar Arroz').last;
+    await tester.ensureVisible(quitar);
+    await tester.tap(quitar);
+    await reposar(tester);
+    expect(find.text('Toca cada producto que te compran.'), findsOneWidget);
+    expect(find.textContaining('Cobrar'), findsNothing);
+  });
 
   testWidgets('no deja agregar lo que no queda', (tester) async {
     await abrirApp(tester, preparar: dosProductos);

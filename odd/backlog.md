@@ -15,3 +15,4 @@ Proceso: `.claude/rules/odd.md`. El orden es el de la lista.
 | [T08](tasks/T08-copia.md) | Copia de seguridad | T02 | cerrada |
 | [T10](tasks/T10-angulos.md) | Reconocer desde otros ángulos | T04, T08 | cerrada |
 | [T09](tasks/T09-cierre.md) | Guía de primer uso y cierre | todas | cerrada |
+| [T11](tasks/T11-personas-mayores.md) | Interfaz para personas mayores | T09 | cerrada |

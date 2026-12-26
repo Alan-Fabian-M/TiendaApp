@@ -23,7 +23,7 @@ class TarjetaResumen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(titulo, style: Letra.cuerpo),
-          Text(dinero(resumen.total), style: Letra.cifra),
+          Cifra(resumen.total),
           const SizedBox(height: Espacio.m),
           const Divider(),
           for (final (pago, monto) in [

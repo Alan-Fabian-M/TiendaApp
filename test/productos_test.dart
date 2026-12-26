@@ -21,14 +21,14 @@ void main() {
       expect(find.text('Escribe un precio mayor que 0'), findsOneWidget);
 
       Future<void> llenar(String campo, String valor) async {
-        final c = find.widgetWithText(TextFormField, campo);
+        final c = campoDe(campo);
         await tester.ensureVisible(c);
         await tester.enterText(c, valor);
       }
 
       await llenar('Nombre', 'Arroz');
       await llenar('Precio de venta', '12,50');
-      await llenar('Cantidad que tienes ahora', '3');
+      await llenar('¿Cuántos tienes ahora?', '3');
       await tester.tap(find.text('Guardar producto'));
       await reposar(tester);
 
@@ -69,13 +69,46 @@ void main() {
     });
   }
 
+  testWidgets('la fecha se elige por día, mes y año', (tester) async {
+    final tienda = await abrirApp(
+      tester,
+      letra: 2,
+      preparar: (t) => t.crearProducto(
+        nombre: 'Leche',
+        precio: 800,
+        cantidad: 9,
+        vence: DateTime(2027, 1, 31),
+      ),
+    );
+    Future<void> tocar(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pump();
+      await tester.tap(f);
+      await reposar(tester);
+    }
+
+    await tocar(find.text('Productos').last);
+    await tocar(find.text('Leche'));
+    await bajarHasta(tester, find.text('Corregir'));
+    await tocar(find.text('Corregir'));
+    await tocar(find.text('31 ene 2027'));
+    await tocar(find.text('Enero (1)').last);
+    await tocar(find.text('Febrero (2)').last);
+    // Febrero no tiene 31.
+    expect(find.text('28'), findsOneWidget);
+    await tocar(find.text('Usar esta fecha'));
+    await tocar(find.text('Guardar'));
+    final lotes = (await tester.runAsync(() => tienda.lotes(1)))!;
+    expect(lotes.single.vence, DateTime(2027, 2, 28));
+  });
+
   testWidgets('salir con algo escrito pregunta antes', (tester) async {
     await abrirApp(tester);
     await tester.tap(find.text('Productos').last);
     await reposar(tester);
     await tester.tap(find.text('Agregar producto'));
     await reposar(tester);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Nombre'), 'X');
+    await tester.enterText(campoDe('Nombre'), 'X');
     await tester.pump();
     await tester.tap(find.byType(BackButton));
     await reposar(tester);

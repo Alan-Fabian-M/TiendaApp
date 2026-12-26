@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../datos/formato.dart';
 import '../../datos/modelos.dart';
 import '../../datos/tienda.dart';
 import '../../servicios/reconocedor.dart';
@@ -242,7 +241,7 @@ class _PantallaBuscarState extends State<PantallaBuscar> {
                 Expanded(child: Text(p.nombre, style: Letra.titulo)),
               ],
             ),
-            Text(dinero(p.precio), style: Letra.cifra),
+            Cifra(p.precio),
             EstadosProducto(p),
             if (_corregido?.id == p.id)
               const Text(

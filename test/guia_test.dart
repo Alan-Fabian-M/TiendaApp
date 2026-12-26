@@ -20,8 +20,7 @@ void main() {
     final vista = await tester.runAsync(() => tienda.ajuste('guia_vista'));
     expect(vista, isNotNull);
 
-    await tester.tap(find.byTooltip('Más opciones'));
-    await reposar(tester);
+    await bajarHasta(tester, find.text('Ver la guía'));
     await tester.tap(find.text('Ver la guía'));
     await reposar(tester);
     await tester.tap(find.text('Saltar'));

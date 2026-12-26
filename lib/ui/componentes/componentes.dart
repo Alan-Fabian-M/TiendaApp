@@ -1,6 +1,8 @@
 /// Componentes de DESIGN.md §5.
 library;
 
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../datos/formato.dart';
@@ -100,17 +102,19 @@ class _TextoConIcono extends StatelessWidget {
   );
 }
 
-/// Los dos botones grandes de Inicio.
+/// Botón grande de ancho completo: icono, qué hace y para qué sirve.
 class BotonGrande extends StatelessWidget {
   const BotonGrande({
     super.key,
     required this.texto,
+    required this.detalle,
     required this.icono,
     required this.fondo,
     required this.frente,
     required this.alTocar,
   });
   final String texto;
+  final String detalle;
   final IconData icono;
   final Color fondo;
   final Color frente;
@@ -129,21 +133,132 @@ class BotonGrande extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: Medida.botonGrande),
           child: Padding(
             padding: const EdgeInsets.all(Espacio.l),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Row(
+              spacing: Espacio.l,
               children: [
-                Icon(icono, size: Espacio.xxl + Espacio.s, color: frente),
-                const SizedBox(height: Espacio.s),
-                Text(
-                  texto,
-                  textAlign: TextAlign.center,
-                  style: Letra.boton.copyWith(color: frente),
+                Icon(icono, size: Medida.icono, color: frente),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(texto, style: Letra.titulo.copyWith(color: frente)),
+                      Text(detalle, style: Letra.apoyo.copyWith(color: frente)),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
         ),
       ),
+    ),
+  );
+}
+
+/// Fila que abre otra pantalla, con icono y para qué sirve.
+class FilaOpcion extends StatelessWidget {
+  const FilaOpcion({
+    super.key,
+    required this.icono,
+    required this.titulo,
+    required this.detalle,
+    required this.alTocar,
+  });
+  final IconData icono;
+  final String titulo;
+  final String detalle;
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: InkWell(
+      onTap: alTocar,
+      child: Padding(
+        padding: const EdgeInsets.all(Espacio.l),
+        child: Row(
+          spacing: Espacio.m,
+          children: [
+            Icon(icono, size: Espacio.xxl, color: Colores.petroleo),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(titulo, style: Letra.subtitulo),
+                  Text(detalle, style: Letra.apoyo),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: Colores.tintaSuave),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Un campo con su nombre siempre visible encima.
+class Campo extends StatelessWidget {
+  const Campo(
+    this.etiqueta, {
+    super.key,
+    required this.child,
+    this.ayuda,
+    this.opcional = false,
+  });
+  final String etiqueta;
+  final String? ayuda;
+  final bool opcional;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          opcional ? '$etiqueta (opcional)' : etiqueta,
+          style: Letra.cuerpo.copyWith(fontWeight: FontWeight.w600),
+        ),
+        if (ayuda != null) Text(ayuda!, style: Letra.apoyo),
+        const SizedBox(height: Espacio.s),
+        child,
+      ],
+    ),
+  );
+}
+
+/// «Bs» siempre a la vista al escribir dinero.
+const prefijoDinero = Padding(
+  padding: EdgeInsets.symmetric(horizontal: Espacio.l),
+  child: Text('Bs', style: Letra.subtitulo),
+);
+
+/// Un monto grande en una sola línea: si no entra, se achica en vez de partirse.
+class Cifra extends StatelessWidget {
+  const Cifra(this.centavos, {super.key, this.centrada = false});
+  final int centavos;
+  final bool centrada;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: centrada ? Alignment.center : Alignment.centerLeft,
+    child: Text(dinero(centavos), style: Letra.cifra),
+  );
+}
+
+/// Título de una parte de la pantalla.
+class TituloSeccion extends StatelessWidget {
+  const TituloSeccion(this.texto, {super.key});
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Padding(
+      padding: const EdgeInsets.only(top: Espacio.xl, bottom: Espacio.m),
+      child: Text(texto, style: Letra.titulo),
     ),
   );
 }
@@ -179,45 +294,69 @@ class FotoProducto extends StatelessWidget {
   }
 }
 
-/// Nombre, precio y stock. Toda la fila se toca.
+/// Nombre, precio y cuánto queda. Toda la fila se toca. [abajo] ocupa todo el
+/// ancho bajo los datos; [elegido] la resalta.
 class FilaProducto extends StatelessWidget {
   const FilaProducto(
     this.producto, {
     super.key,
     required this.alTocar,
     this.accion,
+    this.abajo,
+    this.elegido = false,
   });
   final Producto producto;
   final VoidCallback? alTocar;
   final Widget? accion;
+  final Widget? abajo;
+  final bool elegido;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: InkWell(
-      onTap: alTocar,
-      child: Padding(
-        padding: const EdgeInsets.all(Espacio.m),
-        child: Row(
-          children: [
-            FotoProducto(producto),
-            const SizedBox(width: Espacio.m),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) {
+    final datos = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(producto.nombre, style: Letra.subtitulo),
+        Text(dinero(producto.precio), style: Letra.precio),
+        const SizedBox(height: Espacio.xs),
+        EstadosProducto(producto),
+      ],
+    );
+    // Con letra muy grande el nombre necesita todo el ancho.
+    final letraGrande = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    return Card(
+      shape: elegido
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Medida.radioTarjeta),
+              side: const BorderSide(color: Colores.petroleo, width: 3),
+            )
+          : null,
+      child: InkWell(
+        onTap: alTocar,
+        child: Padding(
+          padding: const EdgeInsets.all(Espacio.m),
+          child: Column(
+            spacing: Espacio.m,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                spacing: Espacio.m,
                 children: [
-                  Text(producto.nombre, style: Letra.subtitulo),
-                  Text(dinero(producto.precio), style: Letra.cuerpo),
-                  const SizedBox(height: Espacio.xs),
-                  EstadosProducto(producto),
+                  FotoProducto(producto),
+                  Expanded(
+                    child: letraGrande ? const SizedBox.shrink() : datos,
+                  ),
+                  ?accion,
                 ],
               ),
-            ),
-            ?accion,
-          ],
+              if (letraGrande) datos,
+              ?abajo,
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 enum Tono {
@@ -281,7 +420,7 @@ class EtiquetaEstado extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icono, size: 18, color: tono.color),
+          Icon(icono, size: 20, color: tono.color),
           const SizedBox(width: Espacio.xs),
           Flexible(
             child: Text(
@@ -298,7 +437,7 @@ class EtiquetaEstado extends StatelessWidget {
   );
 }
 
-/// Stock y vencimiento de un producto.
+/// Cuánto queda y cuándo vence un producto.
 class EstadosProducto extends StatelessWidget {
   const EstadosProducto(this.producto, {super.key});
   final Producto producto;
@@ -342,25 +481,30 @@ class SelectorCantidad extends StatelessWidget {
   /// Nombre del producto, para el lector de pantalla.
   final String de;
 
+  /// Restar ahora lo saca de la lista.
+  bool get _quita => minimo == 0 && cantidad == 1;
+
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       IconButton.outlined(
-        tooltip: 'Quitar uno $de'.trim(),
+        tooltip: '${_quita ? 'Quitar' : 'Quitar uno'} $de'.trim(),
         constraints: const BoxConstraints.tightFor(
           width: Medida.toque,
           height: Medida.toque,
         ),
         onPressed: cantidad > minimo ? () => alCambiar(cantidad - 1) : null,
-        icon: const Icon(Icons.remove_rounded),
+        icon: Icon(
+          _quita ? Icons.delete_outline_rounded : Icons.remove_rounded,
+        ),
       ),
       ConstrainedBox(
         constraints: const BoxConstraints(minWidth: Medida.toque),
         child: Text(
           '$cantidad',
           textAlign: TextAlign.center,
-          style: Letra.subtitulo,
+          style: Letra.precio,
         ),
       ),
       IconButton.filled(
@@ -529,12 +673,18 @@ class PieDeAccion extends StatelessWidget {
     ),
     child: SafeArea(
       top: false,
-      child: Padding(padding: const EdgeInsets.all(Espacio.l), child: child),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Espacio.l,
+          vertical: Espacio.m,
+        ),
+        child: child,
+      ),
     ),
   );
 }
 
-/// Campo de fecha opcional que se puede vaciar.
+/// Fecha opcional. Se elige por día, mes y año, como está en el envase.
 class CampoFecha extends StatelessWidget {
   const CampoFecha({
     super.key,
@@ -546,72 +696,183 @@ class CampoFecha extends StatelessWidget {
   final String etiqueta;
   final DateTime? valor;
   final ValueChanged<DateTime?> alCambiar;
+
+  /// Falso si solo valen fechas hasta hoy.
   final bool futuro;
 
   @override
   Widget build(BuildContext context) {
     final hoy = Ambito.de(context).tienda.hoy;
-    return Semantics(
-      button: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Medida.radioCampo),
-        onTap: () async {
-          final elegida = await showDatePicker(
+    return Campo(
+      etiqueta,
+      opcional: true,
+      child: BotonSecundario(
+        texto: valor == null ? 'Elegir fecha' : fecha(valor!, hoy: hoy),
+        icono: Icons.event_rounded,
+        alTocar: () async {
+          FocusScope.of(context).unfocus();
+          final r = await showModalBottomSheet<(DateTime?,)>(
             context: context,
-            initialDate: valor ?? hoy,
-            firstDate: DateTime(hoy.year - 10),
-            lastDate: futuro ? DateTime(hoy.year + 20) : hoy,
-            helpText: etiqueta,
+            isScrollControlled: true,
+            useSafeArea: true,
+            builder: (_) => _HojaFecha(
+              etiqueta: etiqueta,
+              valor: valor,
+              hoy: hoy,
+              futuro: futuro,
+            ),
           );
-          if (elegida != null) alCambiar(elegida);
+          if (r != null) alCambiar(r.$1);
         },
-        child: InputDecorator(
-          isEmpty: valor == null,
-          decoration: InputDecoration(
-            labelText: '$etiqueta (opcional)',
-            prefixIcon: const Icon(Icons.event_rounded),
-            suffixIcon: valor == null
-                ? null
-                : IconButton(
-                    tooltip: 'Quitar fecha',
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () => alCambiar(null),
-                  ),
-          ),
-          child: valor == null
-              ? null
-              : Text(fecha(valor!, hoy: hoy), style: Letra.cuerpo),
-        ),
       ),
     );
   }
 }
 
-/// Pregunta antes de algo que borra o reemplaza. [hacer] repite el verbo.
+class _HojaFecha extends StatefulWidget {
+  const _HojaFecha({
+    required this.etiqueta,
+    required this.valor,
+    required this.hoy,
+    required this.futuro,
+  });
+  final String etiqueta;
+  final DateTime? valor;
+  final DateTime hoy;
+  final bool futuro;
+
+  @override
+  State<_HojaFecha> createState() => _HojaFechaState();
+}
+
+class _HojaFechaState extends State<_HojaFecha> {
+  late var _dia = (widget.valor ?? widget.hoy).day;
+  late var _mes = (widget.valor ?? widget.hoy).month;
+  late var _anio = (widget.valor ?? widget.hoy).year;
+
+  int get _dias => DateTime(_anio, _mes + 1, 0).day;
+  DateTime get _elegida => DateTime(_anio, _mes, _dia);
+  bool get _sirve => widget.futuro || !_elegida.isAfter(widget.hoy);
+
+  Widget _lista(
+    String nombre,
+    int valor,
+    Iterable<(int, String)> opciones,
+    ValueChanged<int> alCambiar,
+  ) => Campo(
+    nombre,
+    child: DropdownButtonFormField<int>(
+      // Al cambiar de mes puede cambiar el día.
+      key: ValueKey('$nombre$valor'),
+      initialValue: valor,
+      isExpanded: true,
+      style: Letra.subtitulo,
+      menuMaxHeight: Medida.toque * 7,
+      items: [
+        for (final (n, texto) in opciones)
+          DropdownMenuItem(value: n, child: Text(texto)),
+      ],
+      onChanged: (n) => setState(() {
+        alCambiar(n!);
+        if (_dia > _dias) _dia = _dias;
+      }),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final hoy = widget.hoy.year;
+    final primero = [_anio, widget.futuro ? hoy - 1 : hoy - 10].reduce(min);
+    final ultimo = [_anio, widget.futuro ? hoy + 10 : hoy].reduce(max);
+    return Hoja(
+      titulo: widget.etiqueta,
+      children: [
+        _lista('Día', _dia, [
+          for (var d = 1; d <= _dias; d++) (d, '$d'),
+        ], (n) => _dia = n),
+        _lista('Mes', _mes, [
+          for (final (i, m) in meses.indexed) (i + 1, '$m (${i + 1})'),
+        ], (n) => _mes = n),
+        _lista('Año', _anio, [
+          for (var a = primero; a <= ultimo; a++) (a, '$a'),
+        ], (n) => _anio = n),
+        if (!_sirve)
+          const Text('Esa fecha todavía no llega.', style: Letra.cuerpo),
+        BotonPrincipal(
+          texto: 'Usar esta fecha',
+          icono: Icons.check_rounded,
+          alTocar: _sirve
+              ? () async => Navigator.pop(context, (_elegida,))
+              : null,
+        ),
+        BotonSecundario(
+          texto: 'Dejar sin fecha',
+          alTocar: () => Navigator.pop(context, (null,)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Contenido de una hoja inferior, sobre el teclado si está abierto.
+class Hoja extends StatelessWidget {
+  const Hoja({super.key, required this.titulo, required this.children});
+  final String titulo;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: EdgeInsets.fromLTRB(
+      Espacio.l,
+      0,
+      Espacio.l,
+      Espacio.l +
+          MediaQuery.viewInsetsOf(context).bottom +
+          MediaQuery.viewPaddingOf(context).bottom,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Espacio.l,
+      children: [
+        Semantics(header: true, child: Text(titulo, style: Letra.titulo)),
+        ...children,
+      ],
+    ),
+  );
+}
+
+/// Pregunta antes de algo importante. [hacer] repite el verbo.
 Future<bool> confirmar(
   BuildContext context, {
   required String titulo,
   required String consecuencia,
   required String hacer,
   String volver = 'No, volver',
+  Color color = Colores.peligro,
 }) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(titulo),
-        content: Text(consecuencia),
-        actionsOverflowButtonSpacing: Espacio.s,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(volver),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colores.peligro),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(hacer),
-          ),
-        ],
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Espacio.m,
+          children: [
+            Text(consecuencia),
+            const SizedBox(height: Espacio.xs),
+            BotonPrincipal(
+              texto: hacer,
+              color: color,
+              alTocar: () async => Navigator.pop(context, true),
+            ),
+            BotonSecundario(
+              texto: volver,
+              alTocar: () => Navigator.pop(context, false),
+            ),
+          ],
+        ),
       ),
     ) ??
     false;
@@ -621,7 +882,8 @@ void avisar(BuildContext context, String texto) => ScaffoldMessenger.of(context)
   ..showSnackBar(
     SnackBar(
       content: Text(texto),
-      duration: const Duration(milliseconds: 2500),
+      duration: const Duration(seconds: 6),
+      showCloseIcon: true,
     ),
   );
 

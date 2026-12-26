@@ -59,7 +59,7 @@ class PantallaCompras extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                           vertical: Espacio.s,
                         ),
-                        child: Text(titulo, style: Letra.subtitulo),
+                        child: Text(titulo, style: Letra.titulo),
                       ),
                       for (final c in lista)
                         Padding(
@@ -151,10 +151,11 @@ class _TarjetaCompra extends StatelessWidget {
                 alTocar: () =>
                     abrir<void>(context, FormularioCompra(recibir: c)),
               ),
-              TextButton(
-                onPressed: () => _cancelar(context),
-                style: TextButton.styleFrom(foregroundColor: Colores.peligro),
-                child: const Text('Cancelar pedido'),
+              const SizedBox(height: Espacio.xs),
+              BotonSecundario(
+                texto: 'Cancelar pedido',
+                color: Colores.peligro,
+                alTocar: () => _cancelar(context),
               ),
             ],
           ],

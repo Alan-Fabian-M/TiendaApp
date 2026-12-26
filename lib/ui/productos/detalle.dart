@@ -47,24 +47,7 @@ class DetalleProducto extends StatelessWidget {
           );
         }
         return Scaffold(
-          appBar: AppBar(
-            actions: [
-              IconButton(
-                tooltip: 'Quitar producto',
-                onPressed: () => _quitar(context, producto),
-                icon: const Icon(Icons.delete_outline_rounded),
-              ),
-              TextButton.icon(
-                onPressed: () => abrir<void>(
-                  context,
-                  FormularioProducto(producto: producto),
-                ),
-                icon: const Icon(Icons.edit_rounded),
-                label: const Text('Editar'),
-              ),
-              const SizedBox(width: Espacio.s),
-            ],
-          ),
+          appBar: AppBar(title: const Text('Producto')),
           body: ListView(
             padding: const EdgeInsets.all(Espacio.l),
             children: [
@@ -73,19 +56,18 @@ class DetalleProducto extends StatelessWidget {
                 const SizedBox(height: Espacio.l),
               ],
               Text(producto.nombre, style: Letra.titulo),
-              Text(dinero(producto.precio), style: Letra.cifra),
+              Cifra(producto.precio),
               const SizedBox(height: Espacio.s),
               EstadosProducto(producto),
-              const SizedBox(height: Espacio.xl),
-              const Text('Lo que tienes', style: Letra.subtitulo),
-              const SizedBox(height: Espacio.xs),
-              Text(
-                lotes.isEmpty
-                    ? 'No queda nada. Agrega cantidad cuando llegue más.'
-                    : 'Toca para corregir la cantidad o las fechas.',
-                style: Letra.apoyo,
-              ),
-              const SizedBox(height: Espacio.m),
+              const TituloSeccion('Lo que tienes'),
+              if (lotes.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: Espacio.m),
+                  child: Text(
+                    'No queda nada. Agrega cantidad cuando llegue más.',
+                    style: Letra.cuerpo,
+                  ),
+                ),
               for (final l in lotes) ...[
                 _FilaLote(l, alTocar: () => _corregir(context, l)),
                 const SizedBox(height: Espacio.s),
@@ -94,6 +76,22 @@ class DetalleProducto extends StatelessWidget {
                 texto: 'Agregar cantidad',
                 icono: Icons.add_rounded,
                 alTocar: () => _corregir(context, null),
+              ),
+              const TituloSeccion('Cambiar este producto'),
+              BotonSecundario(
+                texto: 'Editar nombre, precio o fotos',
+                icono: Icons.edit_rounded,
+                alTocar: () => abrir<void>(
+                  context,
+                  FormularioProducto(producto: producto),
+                ),
+              ),
+              const SizedBox(height: Espacio.xl),
+              BotonSecundario(
+                texto: 'Quitar producto',
+                icono: Icons.delete_outline_rounded,
+                color: Colores.peligro,
+                alTocar: () => _quitar(context, producto),
               ),
             ],
           ),
@@ -178,7 +176,7 @@ class _FilaLote extends StatelessWidget {
                       lote.vence == null
                           ? 'Sin fecha de vencimiento'
                           : 'Vencimiento: ${fecha(lote.vence!, hoy: hoy)}',
-                      style: Letra.apoyo,
+                      style: Letra.cuerpo,
                     ),
                     if (lote.comprado != null)
                       Text(
@@ -186,10 +184,24 @@ class _FilaLote extends StatelessWidget {
                         style: Letra.apoyo,
                       ),
                     ?estado,
+                    const SizedBox(height: Espacio.xs),
+                    Row(
+                      spacing: Espacio.s,
+                      children: [
+                        const Icon(Icons.edit_rounded, color: Colores.petroleo),
+                        Flexible(
+                          child: Text(
+                            'Corregir',
+                            style: Letra.boton.copyWith(
+                              color: Colores.petroleo,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
-              const Icon(Icons.edit_rounded, color: Colores.petroleo),
             ],
           ),
         ),
@@ -242,53 +254,45 @@ class _HojaLoteState extends State<_HojaLote> {
   @override
   Widget build(BuildContext context) {
     final nuevo = widget.lote == null;
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        Espacio.l,
-        0,
-        Espacio.l,
-        Espacio.l +
-            MediaQuery.viewInsetsOf(context).bottom +
-            MediaQuery.viewPaddingOf(context).bottom,
-      ),
-      child: Form(
-        key: _llave,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Espacio.l,
-          children: [
-            Text(nuevo ? 'Agregar cantidad' : 'Corregir', style: Letra.titulo),
-            TextFormField(
+    return Form(
+      key: _llave,
+      child: Hoja(
+        titulo: nuevo ? 'Agregar cantidad' : 'Corregir',
+        children: [
+          Campo(
+            nuevo ? '¿Cuántos llegaron?' : '¿Cuántos hay?',
+            ayuda: nuevo ? null : 'Pon 0 si ya no queda ninguno.',
+            child: TextFormField(
               controller: _cantidad,
-              style: Letra.cuerpo,
+              style: Letra.subtitulo,
               keyboardType: TextInputType.number,
               inputFormatters: soloEnteros,
-              decoration: InputDecoration(
-                labelText: nuevo ? '¿Cuántos llegaron?' : '¿Cuántos hay?',
-                helperText: nuevo ? null : 'Pon 0 si ya no queda ninguno.',
-              ),
               validator: (t) => (int.tryParse(t ?? '') ?? -1) < (nuevo ? 1 : 0)
                   ? 'Escribe cuántos'
                   : null,
             ),
-            CampoFecha(
-              etiqueta: 'Fecha de vencimiento',
-              valor: _vence,
-              alCambiar: (f) => setState(() => _vence = f),
-            ),
-            CampoFecha(
-              etiqueta: 'Fecha de compra',
-              valor: _comprado,
-              futuro: false,
-              alCambiar: (f) => setState(() => _comprado = f),
-            ),
-            BotonPrincipal(
-              texto: 'Guardar',
-              icono: Icons.check_rounded,
-              alTocar: _guardar,
-            ),
-          ],
-        ),
+          ),
+          CampoFecha(
+            etiqueta: 'Fecha de vencimiento',
+            valor: _vence,
+            alCambiar: (f) => setState(() => _vence = f),
+          ),
+          CampoFecha(
+            etiqueta: 'Fecha de compra',
+            valor: _comprado,
+            futuro: false,
+            alCambiar: (f) => setState(() => _comprado = f),
+          ),
+          BotonPrincipal(
+            texto: 'Guardar',
+            icono: Icons.check_rounded,
+            alTocar: _guardar,
+          ),
+          BotonSecundario(
+            texto: 'Cancelar',
+            alTocar: () => Navigator.pop(context),
+          ),
+        ],
       ),
     );
   }
