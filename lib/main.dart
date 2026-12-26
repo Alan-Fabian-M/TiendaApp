@@ -48,11 +48,13 @@ class _ArranqueState extends State<Arranque> {
       // Sin notificaciones la tienda funciona igual.
       debugPrint('No se pudieron iniciar los avisos: $e\n$s');
     }
-    return MiTienda(
-      tienda: tienda,
-      reconocedor: await Reconocedor.cargar(),
-      avisos: avisos,
+    final reconocedor = await Reconocedor.cargar();
+    unawaited(
+      reconocedor
+          .ponerAlDia(tienda)
+          .catchError((Object e) => debugPrint('Fotos sin poner al día: $e')),
     );
+    return MiTienda(tienda: tienda, reconocedor: reconocedor, avisos: avisos);
   }
 
   /// Junta los cambios seguidos y vuelve a programar los vencimientos.

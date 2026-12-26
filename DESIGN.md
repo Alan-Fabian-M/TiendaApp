@@ -90,7 +90,7 @@ Buscador, lista de `FilaProducto` y botón «Agregar producto».
 - Sin resultados: «No encontramos "…"».
 
 ### Formulario de producto
-Fotos (hasta 5; «Toma 3 o más, de distintos lados, y lo reconocerá mucho mejor»), Nombre*, Precio de venta*, Cantidad que tienes, «Avísame cuando queden» (5 si no se cambia), Fecha de compra (opcional), Fecha de vencimiento (opcional). Al editar, la cantidad y las fechas no aparecen: se cambian desde el detalle, por lote.
+Fotos (hasta 10, contando las que la app aprende al buscar; «Toma 3 o más, de distintos lados, y lo reconocerá mucho mejor»), Nombre*, Precio de venta*, Cantidad que tienes, «Avísame cuando queden» (5 si no se cambia), Fecha de compra (opcional), Fecha de vencimiento (opcional). Al editar, la cantidad y las fechas no aparecen: se cambian desde el detalle, por lote.
 - Errores bajo cada campo: «Escribe el nombre», «Escribe un precio mayor que 0».
 
 ### Detalle de producto
@@ -103,8 +103,9 @@ Vista previa con un recuadro cuadrado, «Pon el producto dentro del cuadro» y u
 1. Se abre la cámara directamente.
 2. «Buscando…».
 3. **Resultado:** foto, nombre, precio en `cifra` y stock. Botones «Vender este» y «Tomar otra foto». Debajo, «¿No es este?» con hasta 2 alternativas.
-- Parecido bajo: «No estoy seguro. ¿Es alguno de estos?», sin destacar ninguno.
-- Nada parecido: «No reconocí el producto», con «Tomar otra foto», «Buscar por nombre» y «Agregar producto».
+- Con dudas: «No estoy seguro. ¿Es alguno de estos?», sin destacar ninguno, con hasta 3 y «Agregar producto nuevo». Es preferible preguntar a no mostrar nada.
+- Si la persona corrige (toca otro o lo busca por nombre), la foto se suma a ese producto y se dice: «Recordaré esta foto para reconocerlo mejor la próxima vez.»
+- Nada parecido: «No reconocí el producto», con «Tomar otra foto», «Buscar por nombre» y «Agregar producto nuevo».
 - Sin fotos guardadas: «Primero agrega fotos a tus productos».
 - Sin permiso de cámara: explica cómo darlo y ofrece buscar por nombre.
 

@@ -5,12 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../datos/formato.dart';
 import '../../datos/modelos.dart';
+import '../../datos/tienda.dart';
 import '../ambito.dart';
 import '../camara.dart';
 import '../componentes/componentes.dart';
 import '../tema.dart';
-
-const maximoDeFotos = 5;
 
 final soloDinero = FilteringTextInputFormatter.allow(RegExp('[0-9.,]'));
 final soloEnteros = [

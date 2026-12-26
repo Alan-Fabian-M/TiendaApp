@@ -8,10 +8,13 @@ import 'package:flutter_litert/flutter_litert.dart';
 import 'package:image/image.dart' as img;
 
 import '../datos/modelos.dart';
+import '../datos/tienda.dart';
 
-/// Umbrales medidos con 31 envases muy parecidos (odd/tasks/T04-buscar.md).
-const parecidoMinimo = 0.50;
-const parecidoSeguro = 0.60;
+/// Umbrales medidos con objetos vistos desde varios ángulos
+/// (odd/tasks/T10-angulos.md). El mínimo es bajo a propósito: ante la duda se
+/// muestran los más parecidos y la persona elige.
+const parecidoMinimo = 0.45;
+const parecidoSeguro = 0.75;
 const margenSeguro = 0.05;
 
 class Busqueda {
@@ -31,7 +34,7 @@ class Reconocedor {
 
   static Future<Reconocedor> cargar() async {
     final datos = await rootBundle.load(
-      'assets/modelo/mobilenet_v3_small.tflite',
+      'assets/modelo/tinyclip_vit_m32.tflite',
     );
     return Reconocedor(Uint8List.sublistView(datos));
   }
@@ -60,10 +63,59 @@ class Reconocedor {
     });
   }
 
+  /// Cuántos números tiene el vector de una foto.
+  static const largoVector = 512;
   static const _entrada = 224;
 
-  /// Peso del color frente a la forma en la comparación.
-  static const _pesoColor = 0.3;
+  Future<void>? _poniendoAlDia;
+
+  /// Vuelve a calcular los vectores que guardó otra versión del
+  /// reconocimiento, a partir de sus fotos. Si ya está en marcha, espera a que
+  /// termine.
+  Future<void> ponerAlDia(Tienda tienda) =>
+      _poniendoAlDia ??= _recalcular(tienda)
+          .whenComplete(() => _poniendoAlDia = null);
+
+  Future<void> _recalcular(Tienda tienda) async {
+    final fotos = await tienda.fotosPorRecalcular(largoVector);
+    // De a pocas, para no perder lo avanzado si se cierra la app.
+    for (var i = 0; i < fotos.length; i += 8) {
+      final grupo = fotos.sublist(i, math.min(i + 8, fotos.length));
+      final vectores = await _vectoresAparte(_modelo, [
+        for (final f in grupo) tienda.archivoFoto(f).path,
+      ]);
+      for (final (n, vector) in vectores.indexed) {
+        if (vector != null) await tienda.cambiarVector(grupo[n].id, vector);
+      }
+    }
+  }
+
+  static Future<List<Float32List?>> _vectoresAparte(
+    Uint8List modelo,
+    List<String> rutas,
+  ) => Isolate.run(() {
+    final interprete = Interpreter.fromBuffer(
+      modelo,
+      options: InterpreterOptions()..threads = 2,
+    );
+    try {
+      return [
+        for (final ruta in rutas) _vectorDeArchivo(interprete, File(ruta)),
+      ];
+    } finally {
+      interprete.close();
+    }
+  });
+
+  /// Nulo si la foto falta o está dañada: las demás siguen.
+  static Float32List? _vectorDeArchivo(Interpreter interprete, File archivo) {
+    try {
+      final foto = img.decodeImage(archivo.readAsBytesSync());
+      return foto == null ? null : _vector(interprete, foto);
+    } on Exception {
+      return null;
+    }
+  }
 
   static img.Image _centro(img.Image i, int lado, int salida) => img.copyResize(
     img.copyCrop(
@@ -78,17 +130,18 @@ class Reconocedor {
     interpolation: img.Interpolation.average,
   );
 
-  /// Une la foto completa, su parte central ampliada y sus colores.
+  /// Suma lo que el modelo ve en la foto completa y en su parte central.
   static Float32List _vector(Interpreter interprete, img.Image cuadrada) {
     interprete.allocateTensors();
-    final completa = _centro(cuadrada, cuadrada.width, _entrada);
-    final cerca = _centro(cuadrada, cuadrada.width * 3 ~/ 4, _entrada);
-    final peso = math.sqrt((1 - _pesoColor) / 2);
-    return Float32List.fromList([
-      ..._normalizar(_modeloSobre(interprete, completa), peso),
-      ..._normalizar(_modeloSobre(interprete, cerca), peso),
-      ..._normalizar(_colores(cerca), math.sqrt(_pesoColor)),
-    ]);
+    final suma = Float32List(largoVector);
+    for (final lado in [cuadrada.width, cuadrada.width * 3 ~/ 4]) {
+      final v = _modeloSobre(interprete, _centro(cuadrada, lado, _entrada));
+      for (var i = 0; i < largoVector; i++) {
+        suma[i] += v[i];
+      }
+    }
+    final largo = math.sqrt(suma.fold(0.0, (s, x) => s + x * x));
+    return Float32List.fromList([for (final x in suma) x / largo]);
   }
 
   static List<double> _modeloSobre(Interpreter interprete, img.Image i) {
@@ -103,22 +156,6 @@ class Reconocedor {
     interprete.invoke();
     final salida = Uint8List.fromList(interprete.getOutputTensor(0).data);
     return salida.buffer.asFloat32List();
-  }
-
-  /// Cuánto hay de cada color, en 4 niveles por canal.
-  static List<double> _colores(img.Image i) {
-    final cuenta = List.filled(64, 0.0);
-    for (final p in i) {
-      cuenta[(p.r.toInt() >> 6) * 16 +
-          (p.g.toInt() >> 6) * 4 +
-          (p.b.toInt() >> 6)]++;
-    }
-    return [for (final c in cuenta) math.sqrt(c)];
-  }
-
-  static Iterable<double> _normalizar(List<double> v, double peso) {
-    final largo = math.sqrt(v.fold(0.0, (s, x) => s + x * x));
-    return v.map((x) => largo == 0 ? 0 : x / largo * peso);
   }
 
   /// Compara con todas las fotos guardadas. De cada producto vale su mejor foto.

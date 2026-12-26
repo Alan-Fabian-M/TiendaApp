@@ -69,7 +69,7 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
-    - assets/modelo/mobilenet_v3_small.tflite
+    - assets/modelo/tinyclip_vit_m32.tflite
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -13,5 +13,5 @@ Proceso: `.claude/rules/odd.md`. El orden es el de la lista.
 | [T06](tasks/T06-compras.md) | Compras | T03 | cerrada |
 | [T07](tasks/T07-avisos.md) | Avisos de stock y vencimiento | T05, T06 | cerrada |
 | [T08](tasks/T08-copia.md) | Copia de seguridad | T02 | cerrada |
-| [T10](tasks/T10-angulos.md) | Reconocer desde otros ángulos | T04, T08 | en curso |
+| [T10](tasks/T10-angulos.md) | Reconocer desde otros ángulos | T04, T08 | cerrada |
 | T09 | Guía de primer uso y cierre | todas | pendiente |

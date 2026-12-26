@@ -58,6 +58,33 @@ void main() {
       expect(await t.archivoFoto(quitada).exists(), isFalse);
     });
 
+    test('aprende fotos confirmadas hasta el máximo', () async {
+      final id = await t.crearProducto(
+        nombre: 'Mouse',
+        precio: 1500,
+        fotos: [foto(0.25)],
+      );
+      for (var i = 0; i < maximoDeFotos + 3; i++) {
+        await t.aprenderFoto(id, foto(0.5));
+      }
+      expect((await t.producto(id))!.fotos.length, maximoDeFotos);
+      expect((await t.vectores()).length, maximoDeFotos);
+    });
+
+    test('encuentra y actualiza los vectores de otra versión', () async {
+      final id = await t.crearProducto(
+        nombre: 'Mouse',
+        precio: 1500,
+        fotos: [foto(0.25)],
+      );
+      expect(await t.fotosPorRecalcular(2), isEmpty);
+      final vieja = (await t.fotosPorRecalcular(3)).single;
+      expect(vieja.productoId, id);
+      await t.cambiarVector(vieja.id, Float32List.fromList([1, 2, 3]));
+      expect(await t.fotosPorRecalcular(3), isEmpty);
+      expect((await t.vectores()).single.$2, [1, 2, 3]);
+    });
+
     test('archivado sale de listas, fotos y avisos', () async {
       final id = await t.crearProducto(
         nombre: 'Pan',
