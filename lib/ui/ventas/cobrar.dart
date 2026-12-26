@@ -26,11 +26,13 @@ class _PantallaCobrarState extends State<PantallaCobrar> {
   Future<void> _cobrar(Pago pago) async {
     if (_guardando) return;
     final navegador = Navigator.of(context);
-    final tienda = Ambito.de(context).tienda;
+    final Ambito(:tienda, :avisos) = Ambito.de(context);
     setState(() => _guardando = true);
     try {
       if (pago == Pago.qr && !await _llegoElPago()) return;
       final r = await tienda.vender(widget.cantidades, pago);
+      // La venta ya está guardada: si el aviso falla, no se dice que falló.
+      avisos.stockBajo(r.quedaronBajos).ignore();
       navegador.pushAndRemoveUntil(
         MaterialPageRoute<void>(
           builder: (_) => VentaGuardada(resultado: r, pago: pago),

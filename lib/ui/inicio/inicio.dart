@@ -7,6 +7,7 @@ import '../productos/formulario.dart';
 import '../tema.dart';
 import '../ventas/resumen.dart';
 import '../ventas/vender.dart';
+import 'revisar.dart';
 
 class PantallaInicio extends StatelessWidget {
   const PantallaInicio({super.key});
@@ -28,9 +29,13 @@ class PantallaInicio extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Mi Tienda')),
       body: Datos(
-        leer: () async => (await tienda.resumen(), await tienda.productos()),
+        leer: () async => (
+          await tienda.resumen(),
+          await tienda.productos(),
+          await tienda.porVencer(),
+        ),
         mostrar: (context, datos) {
-          final (resumen, productos) = datos;
+          final (resumen, productos, porVencer) = datos;
           if (productos.isEmpty && resumen.ventas == 0) {
             return EstadoVacio(
               icono: Icons.storefront_rounded,
@@ -77,6 +82,8 @@ class PantallaInicio extends StatelessWidget {
               ),
               const SizedBox(height: Espacio.l),
               TarjetaResumen(titulo: 'Hoy vendiste', resumen: resumen),
+              const SizedBox(height: Espacio.xl),
+              ParaRevisar(productos: productos, porVencer: porVencer),
             ],
           );
         },

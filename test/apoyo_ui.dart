@@ -1,16 +1,35 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mi_tienda/datos/modelos.dart';
 import 'package:mi_tienda/datos/tienda.dart';
 import 'package:mi_tienda/main.dart';
+import 'package:mi_tienda/servicios/avisos.dart';
 import 'package:mi_tienda/servicios/reconocedor.dart';
 
 import 'datos/apoyo.dart';
+
+/// Recuerda lo que se avisó, sin tocar el celular.
+class AvisosFalsos extends Avisos {
+  bool permiso = false;
+  final List<String> bajos = [];
+
+  @override
+  Future<bool> permitidos() async => permiso;
+
+  @override
+  Future<bool> pedirPermiso() async => permiso = true;
+
+  @override
+  Future<void> stockBajo(List<Producto> productos) async =>
+      bajos.addAll([for (final p in productos) p.nombre]);
+}
 
 /// Abre la app con una tienda de prueba, en un celular pequeño (360 x 740).
 Future<Tienda> abrirApp(
   WidgetTester tester, {
   double letra = 1,
+  Avisos? avisos,
   Future<void> Function(Tienda)? preparar,
 }) async {
   tester.view.physicalSize = const Size(1080, 2220);
@@ -24,7 +43,11 @@ Future<Tienda> abrirApp(
     return t;
   }))!;
   await tester.pumpWidget(
-    MiTienda(tienda: tienda, reconocedor: Reconocedor(Uint8List(0))),
+    MiTienda(
+      tienda: tienda,
+      reconocedor: Reconocedor(Uint8List(0)),
+      avisos: avisos ?? AvisosFalsos(),
+    ),
   );
   await reposar(tester);
   return tienda;
