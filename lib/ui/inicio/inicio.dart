@@ -4,6 +4,7 @@ import '../ambito.dart';
 import '../buscar/buscar.dart';
 import '../componentes/componentes.dart';
 import '../copia.dart';
+import '../guia.dart';
 import '../productos/formulario.dart';
 import '../tema.dart';
 import '../ventas/resumen.dart';
@@ -35,6 +36,10 @@ class PantallaInicio extends StatelessWidget {
             tooltip: 'Más opciones',
             onSelected: (pantalla) => abrir<void>(context, pantalla),
             itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: PantallaGuia(),
+                child: Text('Ver la guía', style: Letra.cuerpo),
+              ),
               PopupMenuItem(
                 value: PantallaCopia(),
                 child: Text('Copia de seguridad', style: Letra.cuerpo),

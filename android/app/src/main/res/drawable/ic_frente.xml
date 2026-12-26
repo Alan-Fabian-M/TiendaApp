@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- La tienda de ic_aviso, dentro de la zona segura -->
+    <group android:scaleX="2.3" android:scaleY="2.3"
+        android:translateX="26.4" android:translateY="26.4">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M4,4h16l1.5,5a2.8,2.8 0 0 1 -4.7,1.6a3,3 0 0 1 -4.8,0a3,3 0 0 1 -4.8,0a2.8,2.8 0 0 1 -4.7,-1.6zM4.5,13h2v5h11v-5h2v7h-15z" />
+    </group>
+</vector>

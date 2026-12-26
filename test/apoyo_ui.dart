@@ -30,6 +30,7 @@ Future<Tienda> abrirApp(
   WidgetTester tester, {
   double letra = 1,
   Avisos? avisos,
+  bool guiaVista = true,
   Future<void> Function(Tienda)? preparar,
 }) async {
   tester.view.physicalSize = const Size(1080, 2220);
@@ -39,6 +40,7 @@ Future<Tienda> abrirApp(
   addTearDown(tester.platformDispatcher.clearAllTestValues);
   final tienda = (await tester.runAsync(() async {
     final t = await tiendaDePrueba();
+    if (guiaVista) await t.guardarAjuste('guia_vista', 'si');
     await preparar?.call(t);
     return t;
   }))!;

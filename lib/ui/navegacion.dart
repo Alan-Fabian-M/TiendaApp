@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'compras/compras.dart';
+import 'guia.dart';
 import 'inicio/inicio.dart';
 import 'productos/productos.dart';
 import 'ventas/ventas.dart';
@@ -15,6 +16,14 @@ class Navegacion extends StatefulWidget {
 
 class _NavegacionState extends State<Navegacion> {
   int _actual = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => mostrarGuiaSiEsNueva(context),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => PopScope(
