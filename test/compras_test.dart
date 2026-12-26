@@ -16,10 +16,11 @@ void main() {
       Future<int> stock() async =>
           (await tester.runAsync(() => tienda.producto(1)))!.stock;
       Future<void> tocar(String texto) async {
-        final f = find.text(texto).last;
-        await tester.ensureVisible(f);
+        final f = find.text(texto);
+        if (f.evaluate().isEmpty) await bajarHasta(tester, f);
+        await tester.ensureVisible(f.last);
         await tester.pump();
-        await tester.tap(f);
+        await tester.tap(f.last);
         await reposar(tester);
       }
 
