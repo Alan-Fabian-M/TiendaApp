@@ -57,7 +57,7 @@ class Avisos {
     android: AndroidNotificationDetails(
       'avisos',
       'Avisos de la tienda',
-      channelDescription: 'Productos por vencer y con poco stock',
+      channelDescription: 'Productos por vencer o por acabarse',
       importance: Importance.high,
       priority: Priority.high,
       styleInformation: BigTextStyleInformation(''),

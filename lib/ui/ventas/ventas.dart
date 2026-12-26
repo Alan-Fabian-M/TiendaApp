@@ -47,10 +47,18 @@ class _PantallaVentasState extends State<PantallaVentas> {
             children: [
               Wrap(
                 spacing: Espacio.s,
+                runSpacing: Espacio.s,
                 children: [
                   for (final (dias, texto, _) in _periodos)
                     ChoiceChip(
-                      label: Text(texto, style: Letra.cuerpo),
+                      label: Text(
+                        texto,
+                        style: Letra.boton.copyWith(
+                          color: _dias == dias
+                              ? Colores.superficie
+                              : Colores.petroleo,
+                        ),
+                      ),
                       selected: _dias == dias,
                       onSelected: (_) => setState(() => _dias = dias),
                     ),
@@ -92,7 +100,7 @@ class _PantallaVentasState extends State<PantallaVentas> {
         dia = soloDia(v.momento);
         yield Padding(
           padding: const EdgeInsets.symmetric(vertical: Espacio.s),
-          child: Text(fecha(dia, hoy: hoy), style: Letra.subtitulo),
+          child: Text(fecha(dia, hoy: hoy), style: Letra.titulo),
         );
       }
       yield Padding(
@@ -124,31 +132,40 @@ class _FilaVenta extends StatelessWidget {
       onTap: alTocar,
       child: Padding(
         padding: const EdgeInsets.all(Espacio.l),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Espacio.xs,
+        child: Row(
           children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: Espacio.m,
-              children: [
-                Text(
-                  dinero(venta.total),
-                  style: Letra.subtitulo.merge(venta.anulada ? _tachado : null),
-                ),
-                venta.anulada
-                    ? const _Anulada()
-                    : EtiquetaEstado.pago(venta.pago),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Espacio.xs,
+                children: [
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: Espacio.m,
+                    children: [
+                      Text(
+                        dinero(venta.total),
+                        style: Letra.precio.merge(
+                          venta.anulada ? _tachado : null,
+                        ),
+                      ),
+                      venta.anulada
+                          ? const _Anulada()
+                          : EtiquetaEstado.pago(venta.pago),
+                    ],
+                  ),
+                  Text(
+                    '${hora(venta.momento)} · '
+                    '${venta.lineas.map((l) => '${l.cantidad} ${l.nombre}').join(', ')}',
+                    style: Letra.cuerpo,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
-            Text(
-              '${hora(venta.momento)} · '
-              '${venta.lineas.map((l) => '${l.cantidad} ${l.nombre}').join(', ')}',
-              style: Letra.apoyo,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
+            const Icon(Icons.chevron_right_rounded, color: Colores.tintaSuave),
           ],
         ),
       ),
@@ -164,74 +181,72 @@ class _Anulada extends StatelessWidget {
       const EtiquetaEstado('Anulada', Icons.block_rounded, Tono.peligro);
 }
 
+/// Pregunta y anula. Devuelve si se anuló.
+Future<bool> confirmarAnular(BuildContext context, int id, int total) async {
+  final tienda = Ambito.de(context).tienda;
+  if (!await confirmar(
+    context,
+    titulo: '¿Anular esta venta?',
+    consecuencia:
+        'Los productos vuelven a lo que tienes y ${dinero(total)} dejan de '
+        'sumar en tus ventas.',
+    hacer: 'Anular venta',
+  )) {
+    return false;
+  }
+  await tienda.anularVenta(id);
+  if (context.mounted) avisar(context, 'Venta anulada');
+  return true;
+}
+
 class _HojaVenta extends StatelessWidget {
   const _HojaVenta(this.venta);
   final Venta venta;
 
   Future<void> _anular(BuildContext context) async {
-    final tienda = Ambito.de(context).tienda;
     final navegador = Navigator.of(context);
-    if (!await confirmar(
-      context,
-      titulo: '¿Anular esta venta?',
-      consecuencia:
-          'Los productos vuelven al stock y ${dinero(venta.total)} '
-          'dejan de sumar en tus ventas.',
-      hacer: 'Anular venta',
-    )) {
-      return;
-    }
-    await tienda.anularVenta(venta.id);
-    navegador.pop();
+    if (await confirmarAnular(context, venta.id, venta.total)) navegador.pop();
   }
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Espacio.l, 0, Espacio.l, Espacio.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Espacio.m,
+  Widget build(BuildContext context) => Hoja(
+    titulo: 'Venta',
+    children: [
+      Cifra(venta.total),
+      Wrap(
+        spacing: Espacio.s,
+        runSpacing: Espacio.s,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(dinero(venta.total), style: Letra.cifra),
-          Wrap(
-            spacing: Espacio.s,
-            runSpacing: Espacio.s,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              EtiquetaEstado.pago(venta.pago),
-              if (venta.anulada) const _Anulada(),
-              Text(
-                '${fecha(venta.momento, hoy: Ambito.de(context).tienda.hoy)}, '
-                '${hora(venta.momento)}',
-                style: Letra.apoyo,
-              ),
-            ],
+          EtiquetaEstado.pago(venta.pago),
+          if (venta.anulada) const _Anulada(),
+          Text(
+            '${fecha(venta.momento, hoy: Ambito.de(context).tienda.hoy)}, '
+            '${hora(venta.momento)}',
+            style: Letra.apoyo,
           ),
-          const Divider(),
-          for (final l in venta.lineas)
-            Row(
-              spacing: Espacio.m,
-              children: [
-                Expanded(
-                  child: Text(
-                    '${l.cantidad} × ${l.nombre}',
-                    style: Letra.cuerpo,
-                  ),
-                ),
-                Text(dinero(l.subtotal), style: Letra.cuerpo),
-              ],
-            ),
-          const SizedBox(height: Espacio.s),
-          if (!venta.anulada)
-            BotonSecundario(
-              texto: 'Anular venta',
-              icono: Icons.undo_rounded,
-              color: Colores.peligro,
-              alTocar: () => _anular(context),
-            ),
         ],
       ),
-    ),
+      const Divider(),
+      for (final l in venta.lineas)
+        Row(
+          spacing: Espacio.m,
+          children: [
+            Expanded(
+              child: Text('${l.cantidad} × ${l.nombre}', style: Letra.cuerpo),
+            ),
+            Text(dinero(l.subtotal), style: Letra.cuerpo),
+          ],
+        ),
+      const SizedBox(height: Espacio.s),
+      if (!venta.anulada)
+        BotonSecundario(
+          texto: 'Anular venta',
+          icono: Icons.undo_rounded,
+          color: Colores.peligro,
+          alTocar: () => _anular(context),
+        ),
+      BotonSecundario(texto: 'Cerrar', alTocar: () => Navigator.pop(context)),
+    ],
   );
 }

@@ -142,58 +142,53 @@ class _FormularioProductoState extends State<FormularioProducto> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Espacio.l,
             children: [
-              _fotos(),
-              TextFormField(
-                controller: _nombre,
-                style: Letra.cuerpo,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.next,
-                maxLength: 60,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre',
-                  hintText: 'Ejemplo: Arroz 1 kilo',
-                  counterText: '',
+              Campo(
+                'Nombre',
+                child: TextFormField(
+                  controller: _nombre,
+                  style: Letra.subtitulo,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  maxLength: 60,
+                  decoration: const InputDecoration(
+                    hintText: 'Ejemplo: Arroz 1 kilo',
+                    counterText: '',
+                  ),
+                  validator: (t) =>
+                      (t ?? '').trim().isEmpty ? 'Escribe el nombre' : null,
                 ),
-                validator: (t) =>
-                    (t ?? '').trim().isEmpty ? 'Escribe el nombre' : null,
               ),
-              TextFormField(
-                controller: _precio,
-                style: Letra.cuerpo,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: [soloDinero],
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Precio de venta',
-                  prefixText: 'Bs ',
-                  hintText: '12,50',
-                ),
-                validator: validarPrecio,
-              ),
-              if (_esNuevo)
-                TextFormField(
-                  controller: _cantidad,
-                  style: Letra.cuerpo,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: soloEnteros,
+              Campo(
+                'Precio de venta',
+                child: TextFormField(
+                  controller: _precio,
+                  style: Letra.subtitulo,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [soloDinero],
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
-                    labelText: 'Cantidad que tienes ahora',
-                    hintText: '0',
+                    prefixIcon: prefijoDinero,
+                    prefixIconConstraints: BoxConstraints(),
+                    hintText: 'Ejemplo: 12,50',
                   ),
-                ),
-              TextFormField(
-                controller: _minimo,
-                style: Letra.cuerpo,
-                keyboardType: TextInputType.number,
-                inputFormatters: soloEnteros,
-                decoration: const InputDecoration(
-                  labelText: 'Avísame cuando queden',
-                  helperText: 'Así sabrás cuándo volver a comprar.',
+                  validator: validarPrecio,
                 ),
               ),
+              if (_esNuevo)
+                Campo(
+                  '¿Cuántos tienes ahora?',
+                  child: TextFormField(
+                    controller: _cantidad,
+                    style: Letra.subtitulo,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: soloEnteros,
+                    decoration: const InputDecoration(hintText: 'Ejemplo: 20'),
+                  ),
+                ),
+              _fotos(),
+              TituloSeccion(_esNuevo ? 'Si quieres, agrega' : 'Avisos'),
               if (_esNuevo) ...[
                 CampoFecha(
                   etiqueta: 'Fecha de vencimiento',
@@ -207,6 +202,16 @@ class _FormularioProductoState extends State<FormularioProducto> {
                   alCambiar: (f) => _cambiar(() => _comprado = f),
                 ),
               ],
+              Campo(
+                'Avísame cuando queden',
+                ayuda: 'Así sabrás cuándo volver a comprar.',
+                child: TextFormField(
+                  controller: _minimo,
+                  style: Letra.subtitulo,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: soloEnteros,
+                ),
+              ),
             ],
           ),
         ),
@@ -228,11 +233,11 @@ class _FormularioProductoState extends State<FormularioProducto> {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: Espacio.s,
       children: [
-        const Text('Fotos', style: Letra.subtitulo),
+        const TituloSeccion('Fotos'),
         const Text(
           'Sirven para encontrarlo con la cámara. Toma 3 o más, de distintos '
           'lados, y lo reconocerá mucho mejor.',
-          style: Letra.apoyo,
+          style: Letra.cuerpo,
         ),
         Wrap(
           spacing: Espacio.s,
@@ -295,11 +300,11 @@ class _FotoQuitable extends StatelessWidget {
             tooltip: 'Quitar foto',
             onPressed: alQuitar,
             icon: const CircleAvatar(
-              radius: 14,
+              radius: 18,
               backgroundColor: Colores.tinta,
               child: Icon(
                 Icons.close_rounded,
-                size: 18,
+                size: 24,
                 color: Colores.superficie,
               ),
             ),

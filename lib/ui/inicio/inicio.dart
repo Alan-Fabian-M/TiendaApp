@@ -29,25 +29,7 @@ class PantallaInicio extends StatelessWidget {
   Widget build(BuildContext context) {
     final tienda = Ambito.de(context).tienda;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mi Tienda'),
-        actions: [
-          PopupMenuButton<Widget>(
-            tooltip: 'Más opciones',
-            onSelected: (pantalla) => abrir<void>(context, pantalla),
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: PantallaGuia(),
-                child: Text('Ver la guía', style: Letra.cuerpo),
-              ),
-              PopupMenuItem(
-                value: PantallaCopia(),
-                child: Text('Copia de seguridad', style: Letra.cuerpo),
-              ),
-            ],
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Mi Tienda')),
       body: Datos(
         leer: () async => (
           await tienda.resumen(),
@@ -57,57 +39,80 @@ class PantallaInicio extends StatelessWidget {
         mostrar: (context, datos) {
           final (resumen, productos, porVencer) = datos;
           if (productos.isEmpty && resumen.ventas == 0) {
-            return EstadoVacio(
-              icono: Icons.storefront_rounded,
-              titulo: 'Empieza agregando tu primer producto',
-              texto:
-                  'Con el nombre y el precio alcanza. Después podrás '
-                  'venderlo y encontrarlo con una foto.',
-              accion: BotonPrincipal(
-                texto: 'Agregar producto',
-                icono: Icons.add_rounded,
-                alTocar: () => abrir<void>(context, const FormularioProducto()),
-              ),
+            return ListView(
+              padding: const EdgeInsets.all(Espacio.l),
+              children: [
+                EstadoVacio(
+                  icono: Icons.storefront_rounded,
+                  titulo: 'Empieza agregando tu primer producto',
+                  texto:
+                      'Con el nombre y el precio alcanza. Después podrás '
+                      'venderlo y encontrarlo con una foto.',
+                  accion: BotonPrincipal(
+                    texto: 'Agregar producto',
+                    icono: Icons.add_rounded,
+                    alTocar: () =>
+                        abrir<void>(context, const FormularioProducto()),
+                  ),
+                ),
+                const _MasOpciones(),
+              ],
             );
           }
           return ListView(
             padding: const EdgeInsets.all(Espacio.l),
             children: [
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: Espacio.m,
-                  children: [
-                    Expanded(
-                      child: BotonGrande(
-                        texto: 'Vender',
-                        icono: Icons.shopping_basket_rounded,
-                        fondo: Colores.petroleo,
-                        frente: Colores.superficie,
-                        alTocar: () =>
-                            abrir<void>(context, const PantallaVender()),
-                      ),
-                    ),
-                    Expanded(
-                      child: BotonGrande(
-                        texto: 'Buscar con foto',
-                        icono: Icons.photo_camera_rounded,
-                        fondo: Colores.ambar,
-                        frente: Colores.tinta,
-                        alTocar: () => _buscar(context),
-                      ),
-                    ),
-                  ],
-                ),
+              BotonGrande(
+                texto: 'Vender',
+                detalle: 'Anota lo que te compran',
+                icono: Icons.shopping_basket_rounded,
+                fondo: Colores.petroleo,
+                frente: Colores.superficie,
+                alTocar: () => abrir<void>(context, const PantallaVender()),
+              ),
+              const SizedBox(height: Espacio.m),
+              BotonGrande(
+                texto: 'Buscar con foto',
+                detalle: 'Mira el precio y cuánto queda',
+                icono: Icons.photo_camera_rounded,
+                fondo: Colores.ambar,
+                frente: Colores.tinta,
+                alTocar: () => _buscar(context),
               ),
               const SizedBox(height: Espacio.l),
               TarjetaResumen(titulo: 'Hoy vendiste', resumen: resumen),
-              const SizedBox(height: Espacio.xl),
               ParaRevisar(productos: productos, porVencer: porVencer),
+              const _MasOpciones(),
             ],
           );
         },
       ),
     );
   }
+}
+
+/// Lo que se usa de vez en cuando, a la vista y con palabras.
+class _MasOpciones extends StatelessWidget {
+  const _MasOpciones();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const TituloSeccion('Más opciones'),
+      FilaOpcion(
+        icono: Icons.save_alt_rounded,
+        titulo: 'Copia de seguridad',
+        detalle: 'Para no perder tus datos si pierdes el celular',
+        alTocar: () => abrir<void>(context, const PantallaCopia()),
+      ),
+      const SizedBox(height: Espacio.s),
+      FilaOpcion(
+        icono: Icons.help_outline_rounded,
+        titulo: 'Ver la guía',
+        detalle: 'Cómo se usa la aplicación, en tres pasos',
+        alTocar: () => abrir<void>(context, const PantallaGuia()),
+      ),
+    ],
+  );
 }

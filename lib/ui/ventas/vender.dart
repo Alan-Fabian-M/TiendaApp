@@ -23,12 +23,15 @@ class _PantallaVenderState extends State<PantallaVender> {
   final Map<int, int> _cantidades = {};
   String _buscar = '';
 
+  /// Los que van arriba de la lista, el último agregado primero.
+  final List<int> _primeros = [];
+
   @override
   void initState() {
     super.initState();
     final p = widget.inicial;
     if (p != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _agregar(p));
+      WidgetsBinding.instance.addPostFrameCallback((_) => _traer(p));
     }
   }
 
@@ -39,9 +42,24 @@ class _PantallaVenderState extends State<PantallaVender> {
     super.dispose();
   }
 
-  void _agregar(Producto p) => _poner(p, (_cantidades[p.id] ?? 0) + 1);
+  /// Agrega uno y lo deja primero en la lista, a la vista: se llegó a él con
+  /// la búsqueda, una foto u otra pantalla.
+  Future<void> _traer(Producto p) async {
+    await _poner(context, p, (_cantidades[p.id] ?? 0) + 1);
+    if (!mounted || !_cantidades.containsKey(p.id)) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _primeros
+        ..remove(p.id)
+        ..insert(0, p.id);
+      _control.clear();
+      _buscar = '';
+    });
+    if (_lista.hasClients) _lista.jumpTo(0);
+  }
 
-  Future<void> _poner(Producto p, int cantidad) async {
+  /// Cambia cuántos se llevan. [context] es el de la pantalla que lo pide.
+  Future<void> _poner(BuildContext context, Producto p, int cantidad) async {
     if (cantidad > p.stock) {
       avisar(
         context,
@@ -72,13 +90,7 @@ class _PantallaVenderState extends State<PantallaVender> {
       } else {
         _cantidades[p.id] = cantidad;
       }
-      if (cantidad > antes && _buscar.isNotEmpty) {
-        _control.clear();
-        _buscar = '';
-      }
     });
-    // Al agregar un producto se sube para ver su cantidad.
-    if (antes == 0 && _lista.hasClients) _lista.jumpTo(0);
   }
 
   void _conFoto() => abrir<void>(
@@ -87,7 +99,7 @@ class _PantallaVenderState extends State<PantallaVender> {
       accion: 'Agregar a la venta',
       alElegir: (contexto, p) {
         Navigator.pop(contexto);
-        _agregar(p);
+        _traer(p);
       },
     ),
   );
@@ -106,12 +118,11 @@ class _PantallaVenderState extends State<PantallaVender> {
           (s, p) => s + p.precio * _cantidades[p.id]!,
         );
         final palabras = normalizar(_buscar).split(' ');
-        final otros = [
-          for (final p in todos)
-            if (!_cantidades.containsKey(p.id) &&
-                palabras.every(normalizar(p.nombre).contains))
-              p,
-        ];
+        final unidadesElegidas = _cantidades.values.fold(0, (s, n) => s + n);
+        final visibles = [
+          for (final id in _primeros) ...todos.where((p) => p.id == id),
+          ...todos.where((p) => !_primeros.contains(p.id)),
+        ].where((p) => palabras.every(normalizar(p.nombre).contains)).toList();
         return Scaffold(
           appBar: AppBar(title: const Text('Vender')),
           body: todos.isEmpty
@@ -129,30 +140,11 @@ class _PantallaVenderState extends State<PantallaVender> {
                     Espacio.l,
                   ),
                   children: [
-                    if (elegidos.isNotEmpty) ...[
-                      const Text('En esta venta', style: Letra.subtitulo),
-                      const SizedBox(height: Espacio.s),
-                      Card(
-                        child: Column(
-                          children: [
-                            for (final (i, p) in elegidos.indexed) ...[
-                              if (i > 0) const Divider(),
-                              _Linea(
-                                p,
-                                cantidad: _cantidades[p.id]!,
-                                alCambiar: (n) => _poner(p, n),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: Espacio.xl),
-                    ],
-                    Text(
-                      elegidos.isEmpty ? '¿Qué te compran?' : '¿Algo más?',
-                      style: Letra.subtitulo,
+                    const Text(
+                      'Toca cada producto que te compran.',
+                      style: Letra.cuerpo,
                     ),
-                    const SizedBox(height: Espacio.s),
+                    const SizedBox(height: Espacio.m),
                     BotonSecundario(
                       texto: 'Buscar con foto',
                       icono: Icons.photo_camera_rounded,
@@ -164,7 +156,7 @@ class _PantallaVenderState extends State<PantallaVender> {
                       alCambiar: (t) => setState(() => _buscar = t),
                     ),
                     const SizedBox(height: Espacio.s),
-                    if (otros.isEmpty && _buscar.isNotEmpty)
+                    if (visibles.isEmpty)
                       Padding(
                         padding: const EdgeInsets.all(Espacio.l),
                         child: Text(
@@ -173,47 +165,74 @@ class _PantallaVenderState extends State<PantallaVender> {
                           textAlign: TextAlign.center,
                         ),
                       ),
-                    for (final p in otros)
+                    for (final p in visibles)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: Espacio.s),
-                        child: FilaProducto(
-                          p,
-                          alTocar: () => _agregar(p),
-                          accion: p.stock == 0
-                              ? null
-                              : const Icon(
-                                  Icons.add_circle_rounded,
-                                  size: Espacio.xxl,
-                                  color: Colores.petroleo,
-                                ),
-                        ),
+                        padding: const EdgeInsets.only(bottom: Espacio.m),
+                        child: _fila(p, _cantidades[p.id] ?? 0),
                       ),
                   ],
                 ),
           bottomNavigationBar: elegidos.isEmpty
               ? null
               : PieDeAccion(
-                  child: BotonPrincipal(
-                    texto: 'Cobrar ${dinero(total)}',
-                    icono: Icons.arrow_forward_rounded,
-                    alTocar: () => abrir<void>(
-                      context,
-                      PantallaCobrar(
-                        total: total,
-                        cantidades: Map.of(_cantidades),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: Espacio.s,
+                    children: [
+                      Text(
+                        'Llevan ${unidades(unidadesElegidas)}',
+                        style: Letra.cuerpo,
                       ),
-                    ),
+                      BotonPrincipal(
+                        texto: 'Cobrar ${dinero(total)}',
+                        icono: Icons.arrow_forward_rounded,
+                        alTocar: () => abrir<void>(
+                          context,
+                          PantallaCobrar(
+                            productos: elegidos,
+                            cantidades: _cantidades,
+                            alCambiar: _poner,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
         );
       },
     ),
   );
+
+  Widget _fila(Producto p, int cantidad) => FilaProducto(
+    p,
+    elegido: cantidad > 0,
+    alTocar: cantidad > 0
+        ? null
+        : _buscar.isEmpty
+        ? () => _poner(context, p, 1)
+        : () => _traer(p),
+    accion: cantidad > 0 || p.stock == 0
+        ? null
+        : const Icon(
+            Icons.add_circle_rounded,
+            size: Medida.icono,
+            color: Colores.petroleo,
+          ),
+    abajo: cantidad == 0
+        ? null
+        : CantidadElegida(
+            p,
+            cantidad: cantidad,
+            alCambiar: (n) => _poner(context, p, n),
+          ),
+  );
 }
 
-class _Linea extends StatelessWidget {
-  const _Linea(
+/// Cuántos se llevan de un producto y cuánto suman.
+class CantidadElegida extends StatelessWidget {
+  const CantidadElegida(
     this.producto, {
+    super.key,
     required this.cantidad,
     required this.alCambiar,
   });
@@ -222,28 +241,19 @@ class _Linea extends StatelessWidget {
   final ValueChanged<int> alCambiar;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(Espacio.m),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(producto.nombre, style: Letra.subtitulo),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: Espacio.m,
-          children: [
-            Text(dinero(producto.precio * cantidad), style: Letra.cuerpo),
-            SelectorCantidad(
-              cantidad: cantidad,
-              minimo: 0,
-              maximo: producto.stock,
-              de: producto.nombre,
-              alCambiar: alCambiar,
-            ),
-          ],
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: Espacio.m,
+    children: [
+      SelectorCantidad(
+        cantidad: cantidad,
+        minimo: 0,
+        maximo: producto.stock,
+        de: producto.nombre,
+        alCambiar: alCambiar,
+      ),
+      Text(dinero(producto.precio * cantidad), style: Letra.precio),
+    ],
   );
 }

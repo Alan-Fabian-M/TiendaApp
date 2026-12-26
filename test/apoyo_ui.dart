@@ -1,11 +1,12 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mi_tienda/datos/modelos.dart';
 import 'package:mi_tienda/datos/tienda.dart';
 import 'package:mi_tienda/main.dart';
 import 'package:mi_tienda/servicios/avisos.dart';
 import 'package:mi_tienda/servicios/reconocedor.dart';
+import 'package:mi_tienda/ui/componentes/componentes.dart';
 
 import 'datos/apoyo.dart';
 
@@ -64,6 +65,12 @@ Future<void> reposar(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 200));
   }
 }
+
+/// El campo de escribir que está bajo el nombre [etiqueta].
+Finder campoDe(String etiqueta) => find.descendant(
+  of: find.widgetWithText(Campo, etiqueta),
+  matching: find.byType(TextFormField),
+);
 
 /// Baja por la lista visible hasta encontrar [buscado].
 Future<void> bajarHasta(WidgetTester tester, Finder buscado) async {

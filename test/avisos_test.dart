@@ -23,15 +23,15 @@ void main() {
           await t.crearProducto(nombre: 'Arroz', precio: 200, cantidad: 50);
         },
       );
+      await bajarHasta(tester, find.text('Sal'));
+      expect(find.text('Vence en 2 días'), findsOneWidget);
+      expect(find.text('No queda'), findsOneWidget);
+      expect(find.text('Arroz'), findsNothing);
       await bajarHasta(tester, find.text('Sí, avísame'));
       await tester.tap(find.text('Sí, avísame'));
       await reposar(tester);
       expect(avisos.permiso, isTrue);
       expect(find.text('¿Te aviso en el celular?'), findsNothing);
-      await bajarHasta(tester, find.text('Sal'));
-      expect(find.text('Vence en 2 días'), findsOneWidget);
-      expect(find.text('Sin stock'), findsOneWidget);
-      expect(find.text('Arroz'), findsNothing);
     });
   }
 

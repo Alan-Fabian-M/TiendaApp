@@ -33,6 +33,11 @@ const _meses = [
   'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
 ];
 
+const meses = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', //
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+];
+
 DateTime soloDia(DateTime f) => DateTime(f.year, f.month, f.day);
 
 /// Días de calendario entre dos fechas, sin que afecte el cambio de hora.
@@ -61,7 +66,7 @@ String hora(DateTime f) =>
     '${f.hour.toString().padLeft(2, '0')}:${f.minute.toString().padLeft(2, '0')}';
 
 String quedan(int n) => switch (n) {
-  0 => 'Sin stock',
+  0 => 'No queda',
   1 => 'Queda 1',
   _ => 'Quedan $n',
 };

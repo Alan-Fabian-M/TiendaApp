@@ -6,15 +6,20 @@ import '../ambito.dart';
 import '../componentes/componentes.dart';
 import '../tema.dart';
 import 'vender.dart';
+import 'ventas.dart' show confirmarAnular;
 
 class PantallaCobrar extends StatefulWidget {
   const PantallaCobrar({
     super.key,
-    required this.total,
+    required this.productos,
     required this.cantidades,
+    required this.alCambiar,
   });
-  final int total;
+  final List<Producto> productos;
+
+  /// La misma cuenta de la pantalla Vender: se corrige en cualquiera de las dos.
   final Map<int, int> cantidades;
+  final Future<void> Function(BuildContext, Producto, int) alCambiar;
 
   @override
   State<PantallaCobrar> createState() => _PantallaCobrarState();
@@ -23,6 +28,19 @@ class PantallaCobrar extends StatefulWidget {
 class _PantallaCobrarState extends State<PantallaCobrar> {
   bool _guardando = false;
 
+  int get _total => widget.productos.fold(
+    0,
+    (s, p) => s + p.precio * (widget.cantidades[p.id] ?? 0),
+  );
+
+  Future<void> _cambiar(Producto p, int n) async {
+    if (_guardando) return;
+    await widget.alCambiar(context, p, n);
+    if (!mounted) return;
+    if (widget.cantidades.isEmpty) return Navigator.pop(context);
+    setState(() {});
+  }
+
   Future<void> _cobrar(Pago pago) async {
     if (_guardando) return;
     final navegador = Navigator.of(context);
@@ -30,7 +48,7 @@ class _PantallaCobrarState extends State<PantallaCobrar> {
     setState(() => _guardando = true);
     try {
       if (pago == Pago.qr && !await _llegoElPago()) return;
-      final r = await tienda.vender(widget.cantidades, pago);
+      final r = await tienda.vender(Map.of(widget.cantidades), pago);
       // La venta ya está guardada: si el aviso falla, no se dice que falló.
       avisos.stockBajo(r.quedaronBajos).ignore();
       navegador.pushAndRemoveUntil(
@@ -53,30 +71,16 @@ class _PantallaCobrarState extends State<PantallaCobrar> {
     }
   }
 
-  Future<bool> _llegoElPago() async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Revisa que llegó el pago'),
-          content: Text(
-            'Mira en la aplicación de tu banco que hayan llegado '
-            '${dinero(widget.total)}.',
-          ),
-          actionsOverflowButtonSpacing: Espacio.s,
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Todavía no'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: Colores.qr),
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Sí, ya llegó'),
-            ),
-          ],
-        ),
-      ) ??
-      false;
+  Future<bool> _llegoElPago() => confirmar(
+    context,
+    titulo: '¿Ya llegó el pago?',
+    consecuencia:
+        'Mira en la aplicación de tu banco que hayan llegado '
+        '${dinero(_total)}.',
+    hacer: 'Sí, ya llegó',
+    volver: 'Todavía no',
+    color: Colores.qr,
+  );
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -87,18 +91,13 @@ class _PantallaCobrarState extends State<PantallaCobrar> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: Espacio.l),
             const Text(
               'Total a cobrar',
               style: Letra.cuerpo,
               textAlign: TextAlign.center,
             ),
-            Text(
-              dinero(widget.total),
-              style: Letra.cifra,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: Espacio.xxl),
+            Cifra(_total, centrada: true),
+            const SizedBox(height: Espacio.xl),
             const Text(
               '¿Cómo te pagaron?',
               style: Letra.titulo,
@@ -107,6 +106,7 @@ class _PantallaCobrarState extends State<PantallaCobrar> {
             const SizedBox(height: Espacio.l),
             BotonGrande(
               texto: 'Efectivo',
+              detalle: 'Billetes y monedas',
               icono: Icons.payments_rounded,
               fondo: Colores.efectivo,
               frente: Colores.superficie,
@@ -115,11 +115,35 @@ class _PantallaCobrarState extends State<PantallaCobrar> {
             const SizedBox(height: Espacio.m),
             BotonGrande(
               texto: 'QR',
+              detalle: 'Te pagan con el celular',
               icono: Icons.qr_code_2_rounded,
               fondo: Colores.qr,
               frente: Colores.superficie,
               alTocar: () => _cobrar(Pago.qr),
             ),
+            const TituloSeccion('Lo que se llevan'),
+            for (final p in widget.productos)
+              if (widget.cantidades[p.id] case final n?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Espacio.s),
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(Espacio.m),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: Espacio.s,
+                        children: [
+                          Text(p.nombre, style: Letra.subtitulo),
+                          CantidadElegida(
+                            p,
+                            cantidad: n,
+                            alCambiar: (n) => _cambiar(p, n),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
           ],
         ),
       ),
@@ -131,6 +155,13 @@ class VentaGuardada extends StatelessWidget {
   const VentaGuardada({super.key, required this.resultado, required this.pago});
   final ResultadoVenta resultado;
   final Pago pago;
+
+  Future<void> _anular(BuildContext context) async {
+    final navegador = Navigator.of(context);
+    if (await confirmarAnular(context, resultado.id, resultado.total)) {
+      navegador.pop();
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -151,7 +182,7 @@ class VentaGuardada extends StatelessWidget {
               ),
               const SizedBox(height: Espacio.l),
               const Text('Venta guardada', style: Letra.titulo),
-              Text(dinero(resultado.total), style: Letra.cifra),
+              Cifra(resultado.total),
               const SizedBox(height: Espacio.s),
               EtiquetaEstado.pago(pago),
               for (final p in resultado.quedaronBajos) ...[
@@ -177,8 +208,15 @@ class VentaGuardada extends StatelessWidget {
               ),
               const SizedBox(height: Espacio.m),
               BotonSecundario(
-                texto: 'Listo',
+                texto: 'Volver al inicio',
+                icono: Icons.home_rounded,
                 alTocar: () => Navigator.pop(context),
+              ),
+              const SizedBox(height: Espacio.xl),
+              TextButton(
+                onPressed: () => _anular(context),
+                style: TextButton.styleFrom(foregroundColor: Colores.peligro),
+                child: const Text('Me equivoqué, anular esta venta'),
               ),
             ],
           ),
